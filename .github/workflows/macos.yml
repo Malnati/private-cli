@@ -17,7 +17,7 @@ jobs:
       HOMEBREW_NO_AUTO_UPDATE: 1
       HOMEBREW_NO_ANALYTICS: 1
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - uses: actions/setup-python@v6
@@ -32,7 +32,7 @@ jobs:
           ./packaging/build-formula.sh "$version"
       - name: Instalar, testar e remover pelo Homebrew
         run: ./packaging/test-brew.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: github.ref_type == 'tag' && matrix.os == 'macos-15'
         with:
           name: homebrew

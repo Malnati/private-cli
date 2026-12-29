@@ -13,6 +13,9 @@ private --help
 private-send --help
 private provider list
 private provider link default --qr
+prefix=$(brew --prefix)
 brew uninstall "$formula"
-! command -v private || exit 1
-! command -v private-send || exit 1
+for cmd in private private-send; do
+    test ! -e "$prefix/bin/$cmd"
+    test ! -L "$prefix/bin/$cmd"
+done

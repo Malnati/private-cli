@@ -1,8 +1,8 @@
 <h1 align="center"><img src="docs/capa.svg" alt="Private CLI — Tópicos e aparelhos no terminal" width="100%"></h1>
 
 <p align="center">
-  <a href="https://github.com/Malnati/private-cli/actions/workflows/test.yml"><img alt="Testes no Ubuntu" src="https://github.com/Malnati/private-cli/actions/workflows/test.yml/badge.svg"></a>
-  <a href="https://github.com/Malnati/private-cli/releases/latest"><img alt="Última versão" src="https://img.shields.io/github/v/release/Malnati/private-cli?label=Ubuntu%20.deb"></a>
+  <a href="https://github.com/Malnati/private-cli/actions/workflows/test.yml"><img alt="Testes no macOS e Ubuntu" src="https://github.com/Malnati/private-cli/actions/workflows/test.yml/badge.svg"></a>
+  <a href="https://github.com/Malnati/private-cli/releases/latest"><img alt="Última versão" src="https://img.shields.io/github/v/release/Malnati/private-cli?label=Release"></a>
   <a href="#instalação-no-ubuntu"><img alt="Python 3.10 ou superior" src="https://img.shields.io/badge/Python-3.10%2B-286699?logo=python&amp;logoColor=white"></a>
   <a href="send.sh"><img alt="Bash e sh" src="https://img.shields.io/badge/Terminal-Bash%20%2F%20sh-13775a?logo=gnubash&amp;logoColor=white"></a>
   <a href="LICENSE"><img alt="Licença MIT" src="https://img.shields.io/badge/Licen%C3%A7a-MIT-475569"></a>
@@ -18,6 +18,34 @@
 </p>
 
 Administre o [Private Topic](https://github.com/Malnati/private-topic) e envie mensagens pelo terminal. O CLI segue os fluxos do [Private Dashboard](https://github.com/Malnati/private-dashboard) e acessa diretamente a API HTTPS de cada provedor. Os perfis e apelidos ficam no computador do operador. Tópicos, permissões, aparelhos e entregas ficam no servidor.
+
+## Instalação no macOS
+
+Com o [Homebrew](https://brew.sh/pt-br/) instalado, use o [tap do projeto](https://github.com/Malnati/homebrew-tap). O Homebrew instala o Python e a fórmula já inclui suporte a QR Codes. O mesmo comando funciona em Macs Apple Silicon e Intel.
+
+```bash
+brew install malnati/tap/private-cli
+private --help
+private-send --help
+private provider list
+```
+
+Para atualizar, execute `brew update` e depois `brew upgrade private-cli`. Para remover, use `brew uninstall private-cli`. Os perfis e integrações ficam em `${XDG_CONFIG_HOME:-$HOME/.config}/private-cli/` e são preservados.
+
+<details>
+<summary>Instalar a fórmula de uma release específica em um tap local</summary>
+
+Se o tap ainda não tiver a versão desejada, crie um tap local uma vez com `brew tap-new local/private-cli`. Baixe a fórmula [da release](https://github.com/Malnati/private-cli/releases/tag/v0.2.0) e instale-a com os comandos abaixo. Use apenas um dos métodos de instalação.
+
+```bash
+curl -fL https://github.com/Malnati/private-cli/releases/download/v0.2.0/private-cli.rb \
+  -o "$(brew --repository local/private-cli)/Formula/private-cli.rb" &&
+  brew install local/private-cli/private-cli
+```
+
+Essa cópia local não acompanha as atualizações do tap do projeto.
+
+</details>
 
 ## Instalação no Ubuntu
 
@@ -69,10 +97,10 @@ sudo apt install --only-upgrade private-cli
 
 ### Instalar o pacote avulso
 
-Se preferir instalar uma versão específica sem cadastrar a fonte APT, baixe o [pacote 0.1.0](https://github.com/Malnati/private-cli/releases/download/v0.1.0/private-cli_0.1.0_all.deb) e o [SHA256SUMS](https://github.com/Malnati/private-cli/releases/download/v0.1.0/SHA256SUMS) na mesma pasta. Nessa pasta, execute
+Se preferir instalar uma versão específica sem cadastrar a fonte APT, baixe o [pacote 0.2.0](https://github.com/Malnati/private-cli/releases/download/v0.2.0/private-cli_0.2.0_all.deb) e o [SHA256SUMS](https://github.com/Malnati/private-cli/releases/download/v0.2.0/SHA256SUMS) na mesma pasta. Nessa pasta, execute
 
 ```bash
-sha256sum -c SHA256SUMS && sudo apt install ./private-cli_0.1.0_all.deb
+sha256sum -c SHA256SUMS && sudo apt install ./private-cli_0.2.0_all.deb
 ```
 
 Nesse caso, baixe as atualizações em [Releases](https://github.com/Malnati/private-cli/releases/latest).
@@ -90,7 +118,7 @@ sudo apt update
 
 Use o perfil `default` se sua caixa estiver em `private-topic.aneety.com`. Para outro servidor, [cadastre um perfil](docs/operacao.md#provedores). Confirme que o tópico está ativo, o ID do publicador foi autorizado e pelo menos um aparelho foi aprovado.
 
-No Bash, carregue apenas a chave de publicação. O exemplo lê o segredo sem gravá-lo no histórico. O perfil padrão usa `PUBLISHER_TOKEN` para enviar e `ADMIN_TOKEN` para administrar.
+No Bash (no macOS, abra uma sessão com `bash`), carregue apenas a chave de publicação. O exemplo lê o segredo sem gravá-lo no histórico. O perfil padrão usa `PUBLISHER_TOKEN` para enviar e `ADMIN_TOKEN` para administrar.
 
 ```bash
 read -rsp 'Informe a chave de publicação e pressione Enter. ' PUBLISHER_TOKEN
@@ -144,6 +172,6 @@ cd private-cli
 ./private.sh --help
 ```
 
-Execute `./test.sh` para receber um relatório final. Os [testes unitários](tests) usam respostas HTTPS simuladas, processos controlados e diretórios temporários. Nenhuma credencial ou conta remota é necessária. O [workflow](.github/workflows/test.yml) executa a suíte no Ubuntu 22.04 e 24.04.
+Execute `./test.sh` para receber um relatório final. Os [testes unitários](tests) usam respostas HTTPS simuladas, processos controlados e diretórios temporários. Nenhuma credencial ou conta remota é necessária. O [workflow](.github/workflows/test.yml) executa a suíte no Ubuntu 22.04 e 24.04 e no macOS em Apple Silicon e Intel. Nos Macs, também testa a instalação e a remoção pelo Homebrew.
 
-Veja [como validar mudanças e interpretar falhas](docs/operacao.md#validação) e [como gerar e publicar o pacote Ubuntu](docs/release.md).
+Veja [como validar mudanças e interpretar falhas](docs/operacao.md#validação) e [como publicar uma release para macOS e Ubuntu](docs/release.md).

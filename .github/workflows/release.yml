@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Validar a tag e gerar o pacote
@@ -26,7 +26,7 @@ jobs:
           for ver in 22.04 24.04; do
             docker run --rm -i -v "$PWD/dist:/pkg:ro" "ubuntu:$ver" sh -s < packaging/test-deb.sh
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: pacote
           path: |
@@ -43,11 +43,11 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: pacote
           path: dist
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: homebrew
           path: dist
