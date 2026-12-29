@@ -1,6 +1,7 @@
 import argparse
 
 from .api import Error
+from .events import FORMATS
 
 
 class Parser(argparse.ArgumentParser):
@@ -41,6 +42,46 @@ def commands(parser):
     return add
 
 
+def integration_commands(create):
+    create("list", "Consulte os destinos por aplicação.")
+    for action, description in [
+        ("add", "Associe uma aplicação a um tópico autorizado."),
+        ("edit", "Altere o destino, o publicador ou o formato."),
+        ("check", "Confira as permissões e os aparelhos sem publicar."),
+        ("remove", "Desvincule a aplicação deste perfil local."),
+    ]:
+        cmd = create(action, description)
+        cmd.add_argument("id", help="informe o nome local da aplicação")
+        if action in ("add", "edit"):
+            cmd.add_argument(
+                "--topic",
+                required=action == "add",
+                help="selecione o tópico de destino",
+            )
+            cmd.add_argument(
+                "--publisher",
+                required=action == "add",
+                help="informe o ID autorizado no servidor",
+            )
+            cmd.add_argument(
+                "--format",
+                choices=FORMATS,
+                help="escolha como interpretar a entrada da aplicação",
+            )
+            cmd.add_argument(
+                "--dry-run",
+                action="store_true",
+                help="confira a configuração sem gravar ou enviar",
+            )
+        if action == "remove":
+            cmd.add_argument(
+                "--yes",
+                action="store_true",
+                required=True,
+                help="confirme a remoção local",
+            )
+
+
 def parser():
     root = Parser(
         prog="private.sh",
@@ -64,10 +105,13 @@ def parser():
         ("provider", "Gerencie conexões locais."),
         ("topic", "Administre políticas remotas."),
         ("pwa", "Vincule e gerencie aparelhos."),
+        ("integration", "Configure destinos de aplicações do terminal."),
     ]:
         sub = add(group, description)
         sub.set_defaults(group=group)
         create = commands(sub)
+        if group == "integration":
+            integration_commands(create)
         if group == "provider":
             for name, help_text in [
                 ("list", "Confira os perfis."),
@@ -213,7 +257,11 @@ def parser():
         metavar="ID",
         help="selecione o perfil de destino",
     )
-    send.add_argument("topic", help="informe o tópico de destino")
+    target = send.add_mutually_exclusive_group(required=True)
+    target.add_argument("topic", nargs="?", help="informe o tópico de destino")
+    target.add_argument(
+        "--integration", metavar="ID", help="use o destino e a credencial da aplicação"
+    )
     sources = send.add_mutually_exclusive_group()
     sources.add_argument("--file", help="leia o texto de um arquivo")
     sources.add_argument(

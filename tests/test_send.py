@@ -23,6 +23,7 @@ class Send(Terminal):
             self.fail_cli("send ci", stdin=bad)
             self.http.assert_not_called()
 
+    @patch.dict(os.environ, PRIVATE_CLI_LAB_BUILD_APP_TOKEN="x" * 40)
     def test_exec(self):
         with (
             patch("subprocess.Popen") as launch,
@@ -39,6 +40,7 @@ class Send(Terminal):
             options = launch.call_args.kwargs
             self.assertFalse(options.get("shell"))
             self.assertTrue(options["start_new_session"])
+            self.assertNotIn("PRIVATE_CLI_LAB_BUILD_APP_TOKEN", options["env"])
             self.assertNotIn("ADMIN_TOKEN", options["env"])
             self.assertNotIn("PUBLISHER_TOKEN", options["env"])
             child.wait.return_value = 1

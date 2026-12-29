@@ -16,7 +16,7 @@ from tests.test_commands import (
 
 CREATE = "integration add build --topic ci --publisher bot"
 SEND = "send --integration build"
-VARIABLE = "PRIVATE_CLI_DEFAULT_BUILD_PUBLISHER_TOKEN"
+VARIABLE = "PRIVATE_CLI_DEFAULT_BUILD_APP_TOKEN"
 SECRET = "z" * 42
 DEPLOY = {
     "service": "site",
@@ -155,17 +155,20 @@ class Integrations(Terminal):
         self.fail_cli(SEND)
         self.fail_cli("--provider lab " + SEND)
         self.http.assert_not_called()
-        with patch.dict(os.environ, PRIVATE_CLI_LAB_BUILD_PUBLISHER_TOKEN=SECRET):
+        with patch.dict(os.environ, PRIVATE_CLI_LAB_BUILD_APP_TOKEN=SECRET):
             self.run_cli("--provider lab " + SEND, (201, DELIVERY))
             self.assertEqual(self.http.call_args.args[0], "api.example.org")
             self.check_post("/ci", b"Build OK", SECRET)
-        with patch(
-            "private_cli.api.request",
-            side_effect=[
-                (READER, "https://new.example.org"),
-                (TOPICS, None),
-                (DEVICES, None),
-            ],
+        with (
+            patch.dict(os.environ, NEW_ADMIN_TOKEN="n" * 40),
+            patch(
+                "private_cli.api.request",
+                side_effect=[
+                    (READER, "https://new.example.org"),
+                    (TOPICS, None),
+                    (DEVICES, None),
+                ],
+            ),
         ):
             self.run_cli(
                 "provider edit lab --server https://new.example.org --prefix NEW"

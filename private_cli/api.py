@@ -93,8 +93,7 @@ def project(action, data):
     return {"ok": True}
 
 
-def credential(profile, publish):
-    name = profile["prefix"] + ("PUBLISHER_TOKEN" if publish else "ADMIN_TOKEN")
+def credential(name):
     token = os.environ.get(name)
     require(
         matches("[!-~]{32,256}", token),
@@ -149,7 +148,7 @@ def request(origin, path, body=None, headers=None, status=200):
 
 def admin(profile, action, body=None):
     headers = {
-        "Authorization": "Bearer " + credential(profile, False),
+        "Authorization": "Bearer " + credential(profile["prefix"] + "ADMIN_TOKEN"),
         "Content-Type": "application/json",
     }
     data, _ = request(
@@ -162,9 +161,9 @@ def admin(profile, action, body=None):
     return project(action, data)
 
 
-def publish(profile, topic, body):
+def publish(profile, topic, body, token):
     headers = {
-        "Authorization": "Bearer " + credential(profile, True),
+        "Authorization": "Bearer " + token,
         "Content-Type": "text/plain",
     }
     data, _ = request(profile["server"], "/" + topic, body, headers, 201)
