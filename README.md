@@ -11,6 +11,7 @@
   <a href="docs/operacao.md#provedores"><strong>Provedores</strong></a> ·
   <a href="docs/operacao.md#tópicos">Tópicos</a> ·
   <a href="docs/operacao.md#pareamento">Pareamento</a> ·
+  <a href="docs/integracoes.md">Integrações</a> ·
   <a href="docs/operacao.md#automação">Automação</a> ·
   <a href="docs/operacao.md#diagnóstico">Diagnóstico</a>
 </p>
@@ -51,6 +52,24 @@ unset PUBLISHER_TOKEN
 ```
 
 O servidor confirma a aceitação com ID e vencimento. Para verificar a abertura em um aparelho, use [o teste com recibo](docs/operacao.md#pareamento).
+
+## Uma integração por aplicação
+
+Associe um programa a um tópico e a um publicador. O operador pode conferir o destino antes de salvar. A aplicação usa apenas a chave de publicação atribuída à integração.
+
+```bash
+./private.sh integration add build --topic ci --publisher bot --dry-run
+./private.sh integration add build --topic ci --publisher bot
+./private.sh integration check build
+```
+
+Depois de definir `PRIVATE_CLI_DEFAULT_BUILD_APP_TOKEN` no ambiente da aplicação, execute
+
+```bash
+./send.sh --integration build --exec git log -1 --format=%s
+```
+
+Consulte o [guia de integrações](docs/integracoes.md) para publicar texto, eventos de deploy e grupos de alertas do Grafana.
 
 ## Comandos
 

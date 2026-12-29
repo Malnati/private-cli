@@ -6,7 +6,7 @@ import os
 import tempfile
 from pathlib import Path
 
-from . import api
+from . import api, integrations
 from .api import Error, matches, require, valid_id
 
 DEFAULT = dict(
@@ -15,6 +15,7 @@ DEFAULT = dict(
     pwa="https://private-subscriber.aneety.com",
     prefix="",
     labels={},
+    integrations={},
 )
 INVALID = "Configuração inválida. Restaure o arquivo private-cli/config.json a partir de uma cópia confiável."
 HOST = r"https://(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}"
@@ -53,7 +54,14 @@ def validate(key, p):
         "Origens inválidas. Use dois domínios HTTPS distintos sem porta, caminho ou parâmetros.",
     )
     if key == "default":
-        require(all(p[k] == v for k, v in DEFAULT.items() if k != "labels"), INVALID)
+        require(
+            all(
+                p[k] == v
+                for k, v in DEFAULT.items()
+                if k not in ("labels", "integrations")
+            ),
+            INVALID,
+        )
     else:
         require(
             matches("[A-Z][A-Z0-9_]{0,31}_", p["prefix"]),
@@ -64,6 +72,9 @@ def validate(key, p):
         and all(valid_id(k) and label(v) for k, v in p["labels"].items()),
         INVALID,
     )
+    require(isinstance(p["integrations"], dict), INVALID)
+    for name, binding in p["integrations"].items():
+        integrations.validate(name, binding)
 
 
 class Registry:
@@ -72,7 +83,7 @@ class Registry:
         self.path = root / "private-cli/config.json"
         self.snapshot = self.read()
         if self.snapshot is None:
-            self.profiles = {"default": dict(DEFAULT, labels={})}
+            self.profiles = {"default": dict(DEFAULT, labels={}, integrations={})}
         else:
             try:
                 self.profiles = json.loads(self.snapshot)
@@ -82,6 +93,8 @@ class Registry:
                 isinstance(self.profiles, dict) and "default" in self.profiles, INVALID
             )
             for key, p in self.profiles.items():
+                require(isinstance(p, dict), INVALID)
+                p.setdefault("integrations", {})  # Older profiles have no bindings.
                 validate(key, p)
                 self.unique(key, p)
 
@@ -139,7 +152,7 @@ class Registry:
                 key not in self.profiles,
                 "Perfil existente. Use provider edit ou escolha outro ID.",
             )
-            p = dict(name=key, prefix=key.upper() + "_", labels={})
+            p = dict(name=key, prefix=key.upper() + "_", labels={}, integrations={})
         else:
             p = self.get(key).copy()
             require(
@@ -166,6 +179,7 @@ class Registry:
                 "Mudança de servidor. Defina outro --prefix e credenciais exclusivas do destino.",
             )
             p["labels"] = {}
+            p["integrations"] = {}
         api.verify(p)
         self.profiles[key] = p
         self.save()

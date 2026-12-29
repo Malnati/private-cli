@@ -4,7 +4,7 @@ import json
 import sys
 import time
 
-from . import api
+from . import api, events, integrations
 from .api import Error, admin, require, valid_id
 from .arguments import parser
 from .profiles import Registry, describe, label
@@ -341,9 +341,20 @@ def dispatch(args):
         return topics(args, p)
     if group == "pwa":
         return devices(args, p, registry)
-    check_topic(args.topic)
-    api.credential(p, True)
-    result = api.publish(p, args.topic, message(args))
+    if group == "integration":
+        return integrations.manage(args, p, registry)
+    if args.integration is not None:
+        binding = integrations.lookup(p, args.integration)
+        topic = binding["topic"]
+        kind = binding["format"]
+        variable = integrations.token_env(args.provider, args.integration)
+    else:
+        check_topic(args.topic)
+        topic = args.topic
+        kind = "text"
+        variable = p["prefix"] + "PUBLISHER_TOKEN"
+    token = api.credential(variable)
+    result = api.publish(p, topic, events.render(kind, message(args)), token)
     return (
         "Mensagem aceita pelo provedor.",
         "Guarde o ID da entrega e confira o vencimento.",
@@ -398,7 +409,7 @@ def main(argv=None):
         else:
             scope = ""
             if (
-                getattr(args, "group", None) in ("topic", "pwa")
+                getattr(args, "group", None) in ("topic", "pwa", "integration")
                 or args.command == "send"
             ):
                 scope = (

@@ -15,6 +15,7 @@ def capture(program):
         k: v
         for k, v in os.environ.items()
         if not k.endswith(("ADMIN_TOKEN", "PUBLISHER_TOKEN"))
+        and not (k.startswith("PRIVATE_CLI_") and k.endswith("_APP_TOKEN"))
     }
     try:
         process = subprocess.Popen(
