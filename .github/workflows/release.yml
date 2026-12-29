@@ -60,6 +60,7 @@ jobs:
 
           ~~~bash
           sha256sum -c SHA256SUMS && sudo apt install ./$deb
+          private --version
           private --help
           private-send --help
           ~~~

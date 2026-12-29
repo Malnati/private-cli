@@ -51,6 +51,7 @@ Confira a origem do pacote e execute os comandos em qualquer diretório, sem cre
 
 ```bash
 apt-cache policy private-cli
+private --version
 private --help
 private-send --help
 private provider list
@@ -65,14 +66,17 @@ Depois do cadastro, `sudo apt update` e `sudo apt upgrade` incluem as novas vers
 ```bash
 sudo apt update
 sudo apt install --only-upgrade private-cli
+private --version
 ```
+
+A partir da versão 0.1.1, `private --version` e `private-send --version` mostram a versão local sem acessar a rede. Após atualizar para esta release, ambos exibem `private-cli 0.1.1`. Na versão 0.1.0, consulte `apt-cache policy private-cli` antes de atualizar.
 
 ### Instalar o pacote avulso
 
-Se preferir instalar uma versão específica sem cadastrar a fonte APT, baixe o [pacote 0.1.0](https://github.com/Malnati/private-cli/releases/download/v0.1.0/private-cli_0.1.0_all.deb) e o [SHA256SUMS](https://github.com/Malnati/private-cli/releases/download/v0.1.0/SHA256SUMS) na mesma pasta. Nessa pasta, execute
+Se preferir instalar uma versão específica sem cadastrar a fonte APT, baixe o [pacote 0.1.1](https://github.com/Malnati/private-cli/releases/download/v0.1.1/private-cli_0.1.1_all.deb) e o [SHA256SUMS](https://github.com/Malnati/private-cli/releases/download/v0.1.1/SHA256SUMS) na mesma pasta. Nessa pasta, execute
 
 ```bash
-sha256sum -c SHA256SUMS && sudo apt install ./private-cli_0.1.0_all.deb
+sha256sum -c SHA256SUMS && sudo apt install ./private-cli_0.1.1_all.deb
 ```
 
 Nesse caso, baixe as atualizações em [Releases](https://github.com/Malnati/private-cli/releases/latest).
@@ -123,6 +127,7 @@ Consulte o [guia de integrações](docs/integracoes.md) para publicar texto, eve
 
 | Objetivo | Exemplo |
 | --- | --- |
+| Consultar a versão instalada | `private --version` |
 | Conferir a visão geral | `private overview --all` |
 | Configurar o PWA | `private provider link default --qr` |
 | Localizar um tópico | `private topic list --all --search ci` |
@@ -141,6 +146,7 @@ Para executar a partir do código-fonte, use Git e Python 3.10+. Na raiz do proj
 git clone https://github.com/Malnati/private-cli.git
 cd private-cli
 ./test.sh
+./private.sh --version
 ./private.sh --help
 ```
 

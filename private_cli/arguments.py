@@ -1,6 +1,7 @@
 import argparse
 import sys
 
+from . import __version__
 from .api import Error
 from .events import FORMATS
 
@@ -83,12 +84,22 @@ def integration_commands(create):
             )
 
 
+def add_version(parser):
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"private-cli {__version__}",
+        help="exiba a versão do Private CLI e saia",
+    )
+
+
 def parser():
     root = Parser(
         prog="private" if sys.argv[0].endswith("/private") else "private.sh",
         description="Administre o Private Topic. Use COMANDO --help para ver as opções.",
         allow_abbrev=False,
     )
+    add_version(root)
     root.add_argument(
         "--json", action="store_true", help="emita um relatório JSON para automação"
     )
@@ -246,6 +257,7 @@ def parser():
     send = add(
         "send", "Publique texto UTF-8 de stdin, arquivo ou saída de um programa."
     )
+    add_version(send)
     send.add_argument(
         "--json",
         action="store_true",

@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+from private_cli import __version__
 from private_cli.api import Error
 from private_cli.profiles import Registry
 from tests.test_commands import (
@@ -31,6 +32,21 @@ class Reports(Terminal):
         for bad in ["--wat", "pwa unknown", "topic list --unsupported"]:
             self.fail_cli(bad)
             self.http.assert_not_called()
+
+    def test_version(self):
+        for script in ("private.sh", "send.sh"):
+            with self.subTest(script=script):
+                result = subprocess.run(
+                    [str(ROOT / script), "--version"],
+                    cwd=self.home,
+                    env=dict(PATH=os.defpath, XDG_CONFIG_HOME=str(self.home)),
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                    timeout=5,
+                )
+                self.assertEqual(result.stdout, f"private-cli {__version__}\n")
+                self.assertEqual(result.stderr, "")
 
     def test_human_output(self):
         self.assertIn(
