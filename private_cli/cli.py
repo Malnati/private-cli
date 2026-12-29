@@ -1,8 +1,6 @@
 """Command handlers. Only main writes the final report."""
 
 import json
-import os
-import subprocess
 import sys
 import time
 
@@ -10,6 +8,7 @@ from . import api
 from .api import Error, admin, require, valid_id
 from .arguments import parser
 from .profiles import Registry, describe, label
+from .program import capture
 
 
 def qr_module():
@@ -29,9 +28,15 @@ def qr_text(value):
     qr.make(fit=True)
     rows = qr.get_matrix()
     rows.append([False] * len(rows[0]))
-    return "\n".join(
-        "".join("█▄▀ "[2 * int(a) + int(b)] for a, b in zip(top, bottom))
-        for top, bottom in zip(rows[::2], rows[1::2])
+    return (
+        "\033[97;40m"
+        + "\n".join(
+            "".join(
+                "█▀▄ "[2 * int(a) + int(b)] for a, b in zip(top, bottom, strict=True)
+            )
+            for top, bottom in zip(rows[::2], rows[1::2], strict=False)
+        )
+        + "\033[0m"
     )
 
 
@@ -102,24 +107,24 @@ def check_topic(name):
     )
 
 
+def list_topics(args, registry):
+    rows = []
+    query = args.search.casefold()
+    for key in registry.profiles if args.all else [args.provider]:
+        p = registry.get(key)
+        for item in admin(p, "topics/list"):
+            fields = [key, p["name"], p["server"], item["name"], *item["publisherIds"]]
+            if query in " ".join(fields).casefold():
+                rows.append({"provider": key, **item} if args.all else item)
+    return (
+        "Políticas de tópicos.",
+        "Confira enabled e publisherIds antes de enviar.",
+        rows,
+    )
+
+
 def topics(args, p):
     cmd = args.command
-    if cmd == "list":
-        found = admin(p, "topics/list")
-        query = args.search.casefold()
-        rows = [
-            t
-            for t in found
-            if query
-            in " ".join(
-                [args.provider, p["name"], p["server"], t["name"], *t["publisherIds"]]
-            ).casefold()
-        ]
-        return (
-            "Políticas do provedor.",
-            "Confira enabled e publisherIds antes de enviar.",
-            rows,
-        )
     check_topic(args.topic)
     body = dict(name=args.topic)
     action = "update"
@@ -155,7 +160,7 @@ def topics(args, p):
         action = "disable"
     elif cmd == "enable":
         body["enabled"] = True
-    elif cmd == "remove":
+    else:  # remove
         body.update(enabled=False, publisherIds=[])
     admin(p, "topics/" + action, body)
     message = (
@@ -295,25 +300,7 @@ def message(args):
         require(
             args.program, "Programa ausente. Informe --exec PROGRAMA e seus argumentos."
         )
-        env = {
-            k: v
-            for k, v in os.environ.items()
-            if not k.endswith(("ADMIN_TOKEN", "PUBLISHER_TOKEN"))
-        }
-        try:
-            body = subprocess.run(
-                args.program,
-                env=env,
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.DEVNULL,
-                check=True,
-                timeout=30,
-            ).stdout
-        except (OSError, subprocess.SubprocessError):
-            raise Error(
-                "Programa sem sucesso em 30 s. Verifique o executável, os argumentos e a duração antes de reenviar."
-            ) from None
+        body = capture(args.program)
     elif args.file is not None:
         try:
             with open(args.file, "rb") as source:
@@ -347,6 +334,8 @@ def dispatch(args):
         return providers(args, registry)
     if group == "overview":
         return overview(args, registry)
+    if group == "topic" and args.command == "list":
+        return list_topics(args, registry)
     p = registry.get(args.provider)
     if group == "topic":
         return topics(args, p)
@@ -376,9 +365,9 @@ def format_rows(data):
 
     fields = list(rows[0])
     matrix = [fields] + [[show(row[k]) for k in fields] for row in rows]
-    widths = [max(map(len, column)) for column in zip(*matrix)]
+    widths = [max(map(len, column)) for column in zip(*matrix, strict=True)]
     return "\n".join(
-        "  ".join(cell.ljust(w) for cell, w in zip(row, widths)).rstrip()
+        "  ".join(cell.ljust(w) for cell, w in zip(row, widths, strict=True)).rstrip()
         for row in matrix
     )
 
@@ -399,14 +388,22 @@ def main(argv=None):
                     message=summary,
                     action=action,
                     data=data,
-                    provider=args.provider,
+                    provider=None
+                    if getattr(args, "all", False)
+                    or getattr(args, "group", None) == "provider"
+                    else args.provider,
                 ),
                 ensure_ascii=False,
             )
         else:
             scope = ""
-            if getattr(args,"group",None) in ("topic","pwa") or args.command=="send":
-                scope = f" · {args.provider}"
+            if (
+                getattr(args, "group", None) in ("topic", "pwa")
+                or args.command == "send"
+            ):
+                scope = (
+                    " · todos" if getattr(args, "all", False) else f" · {args.provider}"
+                )
             output = f"OK{scope} · {summary}  {action}\n{format_rows(data)}"
             if qr:
                 output += "\n" + qr_text(data.get("code") or data["url"])

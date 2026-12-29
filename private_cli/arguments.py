@@ -4,6 +4,20 @@ from .api import Error
 
 
 class Parser(argparse.ArgumentParser):
+    def __init__(self, **kwargs):
+        super().__init__(add_help=False, **kwargs)
+        self._optionals.title = "Opções"
+        self._positionals.title = "Argumentos"
+        self.add_argument(
+            "-h", "--help", action="help", help="consulte esta ajuda e saia"
+        )
+
+    def format_usage(self):
+        return super().format_usage().replace("usage:", "Uso", 1)
+
+    def format_help(self):
+        return super().format_help().replace("usage:", "Uso", 1)
+
     def error(self, message):
         raise Error(
             f"Argumentos inválidos. Consulte {self.prog} --help e confira as opções obrigatórias."
@@ -93,7 +107,11 @@ def parser():
                         help="confirme a exclusão local",
                     )
         if group == "topic":
-            create("list", "Liste as políticas.").add_argument(
+            listing = create("list", "Liste as políticas.")
+            listing.add_argument(
+                "--all", action="store_true", help="pesquise em todos os perfis"
+            )
+            listing.add_argument(
                 "--search",
                 default="",
                 help="filtre por tópico, perfil, domínio ou publicador",
@@ -183,8 +201,18 @@ def parser():
     send = add(
         "send", "Publique texto UTF-8 de stdin, arquivo ou saída de um programa."
     )
-    send.add_argument("--json", action="store_true", default=argparse.SUPPRESS, help="emita um relatório JSON")
-    send.add_argument("--provider", default=argparse.SUPPRESS, metavar="ID", help="selecione o perfil de destino")
+    send.add_argument(
+        "--json",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="emita um relatório JSON",
+    )
+    send.add_argument(
+        "--provider",
+        default=argparse.SUPPRESS,
+        metavar="ID",
+        help="selecione o perfil de destino",
+    )
     send.add_argument("topic", help="informe o tópico de destino")
     sources = send.add_mutually_exclusive_group()
     sources.add_argument("--file", help="leia o texto de um arquivo")

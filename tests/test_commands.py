@@ -60,7 +60,14 @@ class Terminal(unittest.TestCase):
         return patcher.start()
 
     def run_cli(
-        self, command, *replies, stdin=b"Build OK", tty=True, success=True, human=False
+        self,
+        command,
+        *replies,
+        stdin=b"Build OK",
+        tty=True,
+        success=True,
+        human=False,
+        internal_error=False,
     ):
         self.http.reset_mock()
         responses = []
@@ -86,11 +93,13 @@ class Terminal(unittest.TestCase):
             status = main(([] if human else ["--json"]) + shlex.split(command))
         report = out.getvalue() if success else err.getvalue()
         self.assertEqual(
-            0 == status, success, (command, out.getvalue(), err.getvalue())
+            status == 0, success, (command, out.getvalue(), err.getvalue())
         )
         self.assertFalse(err.getvalue() if success else out.getvalue())
         for forbidden in ("Traceback", ADMIN, PUBLISHER, "SENSITIVE"):
             self.assertNotIn(forbidden, report)
+        if not internal_error:
+            self.assertNotIn("Falha interna", report)
         if human:
             return report
         parsed = json.loads(report)
@@ -280,3 +289,15 @@ class Commands(Terminal):
                     self.assertEqual(self.connection.request.call_count, 1)
                     self.connection.close.assert_called()
                     self.assertFalse(self.config.exists())
+
+    def test_all_topics(self):
+        self.register()
+        rows = self.run_cli("topic list --all", TOPICS, TOPICS)
+        self.assertEqual(
+            rows, [dict(provider="default", **TOPIC), dict(provider="lab", **TOPIC)]
+        )
+        rows = self.run_cli("topic list --all --search api.example", TOPICS, TOPICS)
+        self.assertEqual(rows, [dict(provider="lab", **TOPIC)])
+        for failure in [TimeoutError(), (403, {})]:
+            self.fail_cli("topic list --all", TOPICS, failure)
+            self.fail_cli("overview --all", TOPICS, DEVICES, failure)

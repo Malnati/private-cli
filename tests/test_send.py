@@ -24,24 +24,39 @@ class Send(Terminal):
             self.http.assert_not_called()
 
     def test_exec(self):
-        with patch("subprocess.run") as run:
-            run.return_value.stdout = b"resumo"
+        with (
+            patch("subprocess.Popen") as launch,
+            patch("select.select") as ready,
+            patch("os.killpg") as kill,
+        ):
+            ready.return_value = ([1], [], [])
+            child = launch.return_value
+            child.wait.return_value = 0
+            child.stdout.read1.side_effect = [b"resu", b"mo", b""]
             self.run_cli("send ci --exec build --report 'a b'", (201, DELIVERY))
             self.check_post("/ci", b"resumo", PUBLISHER)
-            self.assertEqual(run.call_args.args[0], ["build", "--report", "a b"])
-            options = run.call_args.kwargs
-            self.assertTrue(options["check"])
+            self.assertEqual(launch.call_args.args[0], ["build", "--report", "a b"])
+            options = launch.call_args.kwargs
             self.assertFalse(options.get("shell"))
+            self.assertTrue(options["start_new_session"])
             self.assertNotIn("ADMIN_TOKEN", options["env"])
             self.assertNotIn("PUBLISHER_TOKEN", options["env"])
-            for error in [
-                subprocess.CalledProcessError(1, "SENSITIVE"),
-                FileNotFoundError(),
-                subprocess.TimeoutExpired("SENSITIVE", 30),
-            ]:
-                run.side_effect = error
-                self.fail_cli("send ci --exec build")
-                self.http.assert_not_called()
+            child.wait.return_value = 1
+            child.stdout.read1.side_effect = [b"partial", b""]
+            self.fail_cli("send ci --exec build")
+            child.stdout.read1.side_effect = [b"x" * 16385]
+            self.fail_cli("send ci --exec build")
+            kill.assert_called_once()
+            ready.return_value = ([], [], [])
+            self.fail_cli("send ci --exec build")
+            self.assertEqual(kill.call_count, 2)
+            ready.return_value = ([1], [], [])
+            child.stdout.read1.side_effect = [b""]
+            child.wait.side_effect = [subprocess.TimeoutExpired("SENSITIVE", 30), 0]
+            self.fail_cli("send ci --exec build")
+            launch.side_effect = FileNotFoundError()
+            self.fail_cli("send ci --exec build")
+            self.http.assert_not_called()
         self.fail_cli("send ci --exec")
 
     def test_credentials_and_transport(self):
