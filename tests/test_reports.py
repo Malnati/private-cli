@@ -122,7 +122,10 @@ class Reports(Terminal):
                 ("send.sh", ["--provider", "unknown", "ci"], 1),
             ]:
                 with self.subTest(shell=shell, script=script, parameters=parameters):
-                    env = dict(PATH=os.defpath, XDG_CONFIG_HOME=str(self.home))
+                    env = dict(
+                        PATH=os.pathsep.join([str(Path(sys.executable).parent), os.defpath]),
+                        XDG_CONFIG_HOME=str(self.home),
+                    )
                     result = subprocess.run(
                         [shell, str(ROOT / script), *parameters],
                         cwd=self.home,

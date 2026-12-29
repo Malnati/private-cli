@@ -20,3 +20,6 @@ jobs:
           persist-credentials: false
       - name: Validar os lançadores e os contratos com serviços simulados
         run: ./test.sh
+
+  macos:
+    uses: ./.github/workflows/macos.yml

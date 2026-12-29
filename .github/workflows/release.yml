@@ -1,4 +1,4 @@
-name: Publicar pacote Ubuntu
+name: Publicar Private CLI
 on:
   push:
     tags: ['v*']
@@ -34,8 +34,11 @@ jobs:
             dist/SHA256SUMS
           if-no-files-found: error
 
+  macos:
+    uses: ./.github/workflows/macos.yml
+
   release:
-    needs: package
+    needs: [package, macos]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -43,6 +46,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: pacote
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: homebrew
           path: dist
       - name: Publicar no GitHub Releases
         working-directory: dist
@@ -52,6 +59,18 @@ jobs:
           sha256sum -c SHA256SUMS
           deb="private-cli_${GITHUB_REF_NAME#v}_all.deb"
           cat > "$RUNNER_TEMP/notes.md" <<EOF
+          ## Instalação no macOS
+
+          Com [Homebrew](https://brew.sh/), execute
+
+          ~~~bash
+          brew install malnati/tap/private-cli
+          private --help
+          private-send --help
+          ~~~
+
+          Testado em Apple Silicon e Intel. A fórmula inclui Python e suporte a QR Codes.
+
           ## Instalação no Ubuntu
 
           [Cadastre o repositório APT assinado](https://github.com/$GITHUB_REPOSITORY#instalar-pelo-apt) para receber atualizações pelo Ubuntu.
@@ -70,4 +89,4 @@ jobs:
           EOF
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
             --verify-tag --generate-notes --title "Private CLI $GITHUB_REF_NAME" \
-            --notes-file "$RUNNER_TEMP/notes.md" "$deb" SHA256SUMS
+            --notes-file "$RUNNER_TEMP/notes.md" "$deb" SHA256SUMS private-cli.rb

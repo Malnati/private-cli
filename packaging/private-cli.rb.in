@@ -1,0 +1,43 @@
+class PrivateCli < Formula
+  desc "Manage Private Topic and send messages from the terminal"
+  homepage "https://github.com/Malnati/private-cli"
+  url "@URL@"
+  version "@VERSION@"
+  sha256 "@SHA256@"
+  license "MIT"
+
+  depends_on "python@3.13"
+
+  resource "qrcode" do
+    url "https://files.pythonhosted.org/packages/8f/b2/7fc2931bfae0af02d5f53b174e9cf701adbb35f39d69c2af63d4a39f81a9/qrcode-8.2.tar.gz"
+    sha256 "35c3f2a4172b33136ab9f6b3ef1c00260dd2f66f858f24d88418a015f446506c"
+  end
+
+  def install
+    python = Formula["python@3.13"].opt_bin/"python3.13"
+    libexec.install "private.py" => "private"
+    libexec.install "private_cli"
+    resource("qrcode").stage do
+      libexec.install "qrcode"
+      libexec.install "LICENSE" => "LICENSE.qrcode"
+    end
+
+    (bin/"private").write <<~SH
+      #!/bin/sh
+      exec "#{python}" -E -s -B -X utf8 "#{libexec}/private" "$@"
+    SH
+    (bin/"private-send").write <<~SH
+      #!/bin/sh
+      exec "#{bin}/private" send "$@"
+    SH
+    chmod 0755, [bin/"private", bin/"private-send"]
+  end
+
+  test do
+    ENV["XDG_CONFIG_HOME"] = (testpath/".config").to_s
+    assert_match "Uso private ", shell_output("#{bin}/private --help")
+    assert_match "Uso private send ", shell_output("#{bin}/private-send --help")
+    assert_match "default", shell_output("#{bin}/private provider list")
+    assert_match "Link público", shell_output("#{bin}/private provider link default --qr")
+  end
+end
