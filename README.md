@@ -21,38 +21,70 @@ Administre o [Private Topic](https://github.com/Malnati/private-topic) e envie m
 
 ## Instalação no Ubuntu
 
-Baixe o [pacote da versão 0.1.0](https://github.com/Malnati/private-cli/releases/download/v0.1.0/private-cli_0.1.0_all.deb) e o [arquivo SHA256SUMS](https://github.com/Malnati/private-cli/releases/download/v0.1.0/SHA256SUMS) para a mesma pasta. O pacote foi testado no Ubuntu 22.04 e 24.04. O APT instala o Python 3.10+ e os certificados necessários.
+### Instalar pelo APT
 
-No terminal, entre na pasta dos downloads e execute
+O [repositório APT assinado](https://malnati.github.io/private-cli/) distribui o Private CLI para Ubuntu 22.04 e 24.04. Cadastre a fonte uma vez, inclusive se já instalou o `.deb` manualmente e quer receber as próximas versões pelo APT.
+
+Os comandos abaixo verificam o SHA-256 da [chave pública](packaging/private-cli.asc) antes de instalá-la. A opção `signed-by` restringe o uso dessa chave à fonte do Private CLI.
 
 ```bash
-sha256sum -c SHA256SUMS && sudo apt install ./private-cli_0.1.0_all.deb
+sudo apt update
+sudo apt install ca-certificates curl
+(
+  set -e
+  chave=$(mktemp)
+  trap 'rm -f "$chave"' EXIT
+  curl -fsSL https://malnati.github.io/private-cli/apt/private-cli.asc -o "$chave"
+  echo "3cc7a7ce40bd2efb28ae231a8087faa62bdae7e7daef323c20d2913c186d1d87  $chave" | sha256sum -c -
+  sudo install -d -m 0755 /etc/apt/keyrings
+  sudo install -m 0644 "$chave" /etc/apt/keyrings/private-cli.asc
+  echo 'deb [signed-by=/etc/apt/keyrings/private-cli.asc] https://malnati.github.io/private-cli/apt/ ./' |
+    sudo tee /etc/apt/sources.list.d/private-cli.list >/dev/null
+  sudo apt update
+  sudo apt install private-cli
+)
 ```
 
-Para baixar e instalar diretamente pelo terminal com `curl`, use
+A impressão digital da chave principal é `966A 471A C9C8 E05D 60CF 5747 B555 7784 DFED 9CAD`. Se a verificação falhar, interrompa a instalação e confira a chave no repositório do projeto.
+
+Confira a origem do pacote e execute os comandos em qualquer diretório, sem credenciais.
 
 ```bash
-versao=0.1.0
-base="https://github.com/Malnati/private-cli/releases/download/v$versao"
-pacote="private-cli_${versao}_all.deb"
-curl -fLO "$base/$pacote" &&
-  curl -fLO "$base/SHA256SUMS" &&
-  sha256sum -c SHA256SUMS &&
-  sudo apt install "./$pacote"
-```
-
-Confira a instalação em qualquer diretório, sem credenciais.
-
-```bash
+apt-cache policy private-cli
 private --help
 private-send --help
 private provider list
 ```
 
-- **QR Codes** são opcionais. Para exibi-los, execute `sudo apt install python3-qrcode`.
-- **Migração** de uma instalação por links simbólicos em `~/.local/bin` pode exigir atenção ao `PATH`. Use `type -a private private-send` para verificar se os comandos em `/usr/bin` têm prioridade.
-- **Atualização** exige baixar o novo pacote em [Releases](https://github.com/Malnati/private-cli/releases/latest) e repetir a instalação com a nova versão. O arquivo local não cadastra um repositório APT.
-- **Remoção** com `sudo apt remove private-cli` preserva os perfis e as integrações em `${XDG_CONFIG_HOME:-$HOME/.config}/private-cli/`.
+Para exibir QR Codes, instale também `sudo apt install python3-qrcode`. Se usava links simbólicos em `~/.local/bin`, confira com `type -a private private-send` se os comandos em `/usr/bin` têm prioridade.
+
+### Atualizar
+
+Depois do cadastro, `sudo apt update` e `sudo apt upgrade` incluem as novas versões publicadas no repositório APT. Para atualizar apenas o Private CLI, execute
+
+```bash
+sudo apt update
+sudo apt install --only-upgrade private-cli
+```
+
+### Instalar o pacote avulso
+
+Se preferir instalar uma versão específica sem cadastrar a fonte APT, baixe o [pacote 0.1.0](https://github.com/Malnati/private-cli/releases/download/v0.1.0/private-cli_0.1.0_all.deb) e o [SHA256SUMS](https://github.com/Malnati/private-cli/releases/download/v0.1.0/SHA256SUMS) na mesma pasta. Nessa pasta, execute
+
+```bash
+sha256sum -c SHA256SUMS && sudo apt install ./private-cli_0.1.0_all.deb
+```
+
+Nesse caso, baixe as atualizações em [Releases](https://github.com/Malnati/private-cli/releases/latest).
+
+### Remover
+
+`sudo apt remove private-cli` remove o programa e preserva os perfis e integrações em `${XDG_CONFIG_HOME:-$HOME/.config}/private-cli/`. Para remover também a fonte e a chave do APT, execute
+
+```bash
+sudo rm -f /etc/apt/sources.list.d/private-cli.list /etc/apt/keyrings/private-cli.asc
+sudo apt update
+```
 
 ## Primeira publicação
 

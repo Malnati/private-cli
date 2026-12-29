@@ -36,3 +36,29 @@ git push origin v0.1.0
 ```
 
 Acompanhe a execução em [Actions](https://github.com/Malnati/private-cli/actions/workflows/release.yml). O workflow executa a suíte, gera um único pacote e testa esse mesmo arquivo no Ubuntu 22.04 e 24.04. Só a etapa de publicação recebe permissão de escrita. Ela verifica o SHA-256 e anexa o pacote e `SHA256SUMS` à [release](https://github.com/Malnati/private-cli/releases).
+
+## Publicar no APT
+
+A publicação da release no GitHub é automática. A atualização do [repositório APT](https://malnati.github.io/private-cli/apt/InRelease) requer uma assinatura local. Aguarde o sucesso do workflow e execute na máquina de assinatura, com a tag da última release estável.
+
+```bash
+./packaging/publish-apt.sh v0.1.0
+```
+
+Use Bash, Git com permissão de envio à branch `gh-pages`, GitHub CLI autenticado, GnuPG, `dpkg-dev` e gzip. O GnuPG precisa ter acesso à subchave privada de assinatura correspondente a [private-cli.asc](../packaging/private-cli.asc). Se o chaveiro for dedicado, defina `GNUPGHOME` com seu caminho absoluto antes de executar o script.
+
+O [script](../packaging/publish-apt.sh) baixa o pacote e o SHA-256 da release, verifica nome, arquitetura e versão e impede a substituição de um pacote por outro de mesmo nome. Ele gera o índice da versão mais recente, assina `InRelease` e `Release.gpg`, verifica as assinaturas com a chave pública do projeto e envia os arquivos a `gh-pages`. Pacotes anteriores ficam disponíveis para clientes com índices em cache.
+
+Aguarde a implantação do [GitHub Pages](https://github.com/Malnati/private-cli/actions/workflows/pages/pages-build-deployment) e confira a versão candidata em uma máquina com a [fonte cadastrada](../README.md#instalar-pelo-apt).
+
+```bash
+sudo apt update
+apt-cache policy private-cli
+sudo apt install --only-upgrade private-cli
+```
+
+### Custódia da chave
+
+Mantenha o chaveiro privado fora do projeto, com acesso restrito ao responsável pela publicação. Faça um backup criptografado da chave principal, da subchave e do certificado de revogação em armazenamento seguro. Nunca envie material privado ao Git, aos logs ou ao Pages.
+
+A subchave atual vence em **28 de dezembro de 2029**. Antes dessa data, renove a subchave ou adicione uma nova à chave principal. Exporte novamente a chave pública, atualize `packaging/private-cli.asc` e o SHA-256 no README e publique o novo certificado. Oriente os usuários a repetir o cadastro antes de passar a assinar com uma nova subchave.
