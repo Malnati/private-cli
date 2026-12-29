@@ -34,6 +34,8 @@ No macOS com Homebrew, use um commit já enviado ao GitHub. O [gerador](../packa
 
 O [workflow do macOS](../.github/workflows/macos.yml) executa [o teste de instalação](../packaging/test-brew.sh) em máquinas descartáveis Apple Silicon e Intel. A versão da fórmula vem de `private_cli.__version__` e precisa corresponder à tag de publicação. A validação inclui `brew test`, os dois comandos fora do checkout, um QR Code local e a remoção.
 
+No Apple Silicon, o Homebrew gerencia o Python 3.13. No Intel, a fórmula inclui [Python Build Standalone](https://github.com/astral-sh/python-build-standalone/releases) no diretório privado do pacote e usa os certificados do macOS por padrão. Ao atualizar o Python do Intel, revise a versão e o SHA-256 do arquivo `x86_64-apple-darwin-install_only_stripped.tar.gz` no modelo e publique uma nova versão do CLI. Isso também se aplica a correções de segurança do interpretador.
+
 ## Enviar a tag
 
 Atualize a versão e os links de instalação no README. Confirme que as mudanças estão em `main`, que os testes passaram e que o commit está correto. O exemplo abaixo usa a versão 0.2.0. Para as próximas, escolha uma nova tag.
