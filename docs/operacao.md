@@ -28,8 +28,8 @@ export LAB_ADMIN_TOKEN
 ```
 
 - O cadastro verifica o cabeçalho `X-Private-Topic-Server`, a origem, o domínio WebAuthn e o armazenamento anunciados em `/reader.json`. Depois consulta tópicos e aparelhos. Se alguma etapa falhar, o cadastro anterior permanece.
-- A opção `--prefix NOVO` seleciona `NOVO_ADMIN_TOKEN` e `NOVO_PUBLISHER_TOKEN`. Uma mudança de servidor exige outro prefixo e limpa os apelidos do perfil. Para rotacionar uma chave no mesmo servidor, atualize a variável de ambiente.
-- O arquivo `${XDG_CONFIG_HOME:-$HOME/.config}/private-cli/config.json` guarda endereços, apelidos e prefixos, com permissão `0600`. A gravação é atômica e detecta edições simultâneas. Mantenha o diretório sob controle do operador. A alteração de um domínio pode redirecionar credenciais.
+- A opção `--prefix NOVO` seleciona `NOVO_ADMIN_TOKEN` e `NOVO_PUBLISHER_TOKEN`. Uma mudança de servidor exige outro prefixo e limpa os apelidos e as integrações do perfil. Para rotacionar uma chave no mesmo servidor, atualize a variável de ambiente.
+- O arquivo `${XDG_CONFIG_HOME:-$HOME/.config}/private-cli/config.json` guarda endereços, apelidos, integrações e prefixos, com permissão `0600`. A gravação é atômica e detecta edições simultâneas. Mantenha o diretório sob controle do operador. A alteração de um domínio pode redirecionar credenciais.
 - `./private.sh provider remove lab --yes` apaga somente o perfil local. Descarte também as variáveis com `unset LAB_ADMIN_TOKEN LAB_PUBLISHER_TOKEN`.
 
 Os comandos abaixo usam o perfil padrão. Para outra caixa, inclua `--provider lab` antes do grupo de comandos. A visão geral conta tópicos ativos, publicadores distintos autorizados nesses tópicos, aparelhos ativos e cadastros pendentes por servidor.
@@ -63,6 +63,8 @@ A edição modifica apenas os campos informados. **`--publishers` substitui a li
 
 ## Automação
 
+Para associar uma aplicação a um destino fixo com chave própria, consulte [Integrações por aplicação](integracoes.md).
+
 Forneça somente a variável de publicação do perfil. Cada chamada aceita de 1 a 16.384 bytes UTF-8 e preserva as quebras de linha. Revise o conteúdo para evitar o envio de segredos.
 
 ```bash
@@ -71,7 +73,7 @@ printf '%s' 'Backup concluído' | ./send.sh --json ci
 ./private.sh --json send ci --exec git log -1 --format=%s
 ```
 
-Use `--exec` como última opção, seguida do programa e seus argumentos. O CLI executa o programa diretamente, sem interpretar sintaxe de shell. Remove as variáveis terminadas em `ADMIN_TOKEN` e `PUBLISHER_TOKEN` do ambiente filho, fecha stdin, descarta stderr e só envia stdout se o código de saída for zero. O limite é 30 segundos. Execute apenas aplicativos confiáveis. Eles conservam as permissões do usuário e acesso às demais variáveis de ambiente. Em um pipe comum o CLI recebe os bytes mesmo quando o produtor falha.
+Use `--exec` como última opção, seguida do programa e seus argumentos. O CLI executa o programa diretamente, sem interpretar sintaxe de shell. Remove as variáveis terminadas em `ADMIN_TOKEN` e `PUBLISHER_TOKEN` e as chaves `PRIVATE_CLI_*_APP_TOKEN` do ambiente filho, fecha stdin, descarta stderr e só envia stdout se o código de saída for zero. O limite é 30 segundos. Execute apenas aplicativos confiáveis. Eles conservam as permissões do usuário e acesso às demais variáveis de ambiente. Em um pipe comum o CLI recebe os bytes mesmo quando o produtor falha.
 
 | Saída | Como consumir |
 | --- | --- |
