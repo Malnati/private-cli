@@ -21,30 +21,35 @@ Administre o [Private Topic](https://github.com/Malnati/private-topic) e envie m
 
 ## Instalação no macOS
 
-Com o [Homebrew](https://brew.sh/pt-br/) instalado, use o [tap do projeto](https://github.com/Malnati/homebrew-tap). A fórmula instala o Python 3.13 e inclui suporte a QR Codes. O mesmo comando funciona em Macs Apple Silicon e Intel.
+A fórmula do [Homebrew](https://brew.sh/pt-br/) instala o Python 3.13 e inclui suporte a QR Codes em Macs Apple Silicon e Intel. Escolha um dos métodos abaixo.
+
+### Instalar direto da release
+
+Crie um tap local uma única vez e baixe a fórmula da [versão 0.2.0](https://github.com/Malnati/private-cli/releases/tag/v0.2.0).
 
 ```bash
-brew install malnati/tap/private-cli
+brew tap-new local/private-cli
+curl -fL https://github.com/Malnati/private-cli/releases/download/v0.2.0/private-cli.rb \
+  -o "$(brew --repository local/private-cli)/Formula/private-cli.rb" &&
+  brew install local/private-cli/private-cli
+```
+
+Para atualizar a cópia local, baixe a nova fórmula no mesmo destino e execute `brew upgrade local/private-cli/private-cli`.
+
+### Instalar pelo tap público
+
+Quando a versão estiver disponível no [tap do projeto](https://github.com/Malnati/homebrew-tap), use `brew install malnati/tap/private-cli`. Para atualizar, execute `brew update` e depois `brew upgrade private-cli`.
+
+### Conferir a instalação
+
+```bash
 private --version
 private --help
 private-send --help
 private provider list
 ```
 
-Para atualizar, execute `brew update` e depois `brew upgrade private-cli`. Para remover, use `brew uninstall private-cli`. Os perfis e integrações ficam em `${XDG_CONFIG_HOME:-$HOME/.config}/private-cli/` e são preservados.
-
-### Instalar direto da release
-
-Se o tap estiver indisponível ou ainda não tiver a versão desejada, crie um tap local uma vez com `brew tap-new local/private-cli`. Baixe a fórmula [da release](https://github.com/Malnati/private-cli/releases/tag/v0.2.0) e instale-a com os comandos abaixo. Use apenas um dos métodos de instalação.
-
-```bash
-curl -fL https://github.com/Malnati/private-cli/releases/download/v0.2.0/private-cli.rb \
-  -o "$(brew --repository local/private-cli)/Formula/private-cli.rb" &&
-  brew install local/private-cli/private-cli
-```
-
-Essa cópia local não acompanha as atualizações do tap do projeto.
-
+Para remover, use `brew uninstall private-cli`. Os perfis e integrações ficam em `${XDG_CONFIG_HOME:-$HOME/.config}/private-cli/` e são preservados.
 
 ## Instalação no Ubuntu
 

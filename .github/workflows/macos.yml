@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-15-intel]
+        os: [macos-26, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     env:
@@ -33,7 +33,7 @@ jobs:
       - name: Instalar, testar e remover pelo Homebrew
         run: ./packaging/test-brew.sh
       - uses: actions/upload-artifact@v6
-        if: github.ref_type == 'tag' && matrix.os == 'macos-15'
+        if: github.ref_type == 'tag' && matrix.os == 'macos-26'
         with:
           name: homebrew
           path: dist/private-cli.rb
