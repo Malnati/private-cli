@@ -1,4 +1,5 @@
 import argparse
+import sys
 
 from .api import Error
 from .events import FORMATS
@@ -84,7 +85,7 @@ def integration_commands(create):
 
 def parser():
     root = Parser(
-        prog="private.sh",
+        prog="private" if sys.argv[0].endswith("/private") else "private.sh",
         description="Administre o Private Topic. Use COMANDO --help para ver as opções.",
         allow_abbrev=False,
     )

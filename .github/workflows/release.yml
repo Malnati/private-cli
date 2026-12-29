@@ -1,0 +1,71 @@
+name: Publicar pacote Ubuntu
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validar a tag e gerar o pacote
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          ./test.sh
+          bash packaging/build-deb.sh "${GITHUB_REF_NAME#v}"
+      - name: Instalar, testar e remover nas duas versões do Ubuntu
+        run: |
+          for ver in 22.04 24.04; do
+            docker run --rm -i -v "$PWD/dist:/pkg:ro" "ubuntu:$ver" sh -s < packaging/test-deb.sh
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pacote
+          path: |
+            dist/*.deb
+            dist/SHA256SUMS
+          if-no-files-found: error
+
+  release:
+    needs: package
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pacote
+          path: dist
+      - name: Publicar no GitHub Releases
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256SUMS
+          deb="private-cli_${GITHUB_REF_NAME#v}_all.deb"
+          cat > "$RUNNER_TEMP/notes.md" <<EOF
+          ## Instalação no Ubuntu
+
+          Baixe **$deb** e **SHA256SUMS** desta release para a mesma pasta. Nessa pasta, execute
+
+          ~~~bash
+          sha256sum -c SHA256SUMS && sudo apt install ./$deb
+          private --help
+          private-send --help
+          ~~~
+
+          Pacote testado no Ubuntu 22.04 e 24.04. Para exibir QR Codes, instale também **python3-qrcode**.
+
+          [Instruções e exemplos](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md)
+          EOF
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --generate-notes --title "Private CLI $GITHUB_REF_NAME" \
+            --notes-file "$RUNNER_TEMP/notes.md" "$deb" SHA256SUMS
