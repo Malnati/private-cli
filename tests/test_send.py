@@ -61,6 +61,12 @@ class Send(Terminal):
             self.http.assert_not_called()
         self.fail_cli("send ci --exec")
 
+    def test_exec_forwards_version(self):
+        with patch("private_cli.cli.capture", return_value=b"build 1.0") as capture:
+            self.run_cli("send ci --exec build --version", (201, DELIVERY))
+            self.assertEqual(capture.call_args.args[0], ["build", "--version"])
+            self.check_post("/ci", b"build 1.0", PUBLISHER)
+
     def test_credentials_and_transport(self):
         for name, command in [
             ("ADMIN_TOKEN", "topic list"),

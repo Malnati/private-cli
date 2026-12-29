@@ -9,6 +9,9 @@ read -r _ deb < SHA256SUMS
 apt-get install -y --no-install-recommends "./$deb"
 cd /tmp
 python3 -V
+version=$(dpkg-query -W -f='${Version}' private-cli)
+test "$(private --version)" = "private-cli $version"
+test "$(private-send --version)" = "private-cli $version"
 private --help > help.txt
 private-send --help > send-help.txt
 grep -F 'Uso private ' help.txt

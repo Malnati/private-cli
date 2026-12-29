@@ -6,14 +6,14 @@ O [workflow de release](../.github/workflows/release.yml) publica uma versão es
 
 ## Validar localmente
 
-Na raiz do projeto, com Bash, Python 3.10+, dpkg e Docker, execute os testes e gere o pacote. Use a versão que pretende publicar.
+Na raiz do projeto, com Bash, Python 3.10+, dpkg e Docker, execute os testes e gere o pacote. Antes de gerar o pacote, atualize `__version__` em [private_cli/__init__.py](../private_cli/__init__.py). O teste de instalação exige que os dois comandos exibam a versão do pacote Debian.
 
 ```bash
 ./test.sh
-./packaging/build-deb.sh 0.1.0
+./packaging/build-deb.sh 0.1.1
 ```
 
-O script gera `dist/private-cli_0.1.0_all.deb` e substitui `dist/SHA256SUMS` pela soma do pacote atual. O pacote usa o Python do sistema. Ao adicionar dependências ou arquivos de dados, atualize [o script de empacotamento](../packaging/build-deb.sh).
+O script gera `dist/private-cli_0.1.1_all.deb` e substitui `dist/SHA256SUMS` pela soma do pacote atual. O pacote usa o Python do sistema. Ao adicionar dependências ou arquivos de dados, atualize [o script de empacotamento](../packaging/build-deb.sh).
 
 Teste a instalação e a remoção em contêineres descartáveis. O script de teste altera os pacotes do sistema e deve rodar dentro do contêiner.
 
@@ -25,14 +25,14 @@ done
 
 ## Enviar a tag
 
-Atualize a versão e os links de instalação no README. Confirme que as mudanças estão em `main`, que os testes passaram e que o commit está correto. O exemplo abaixo publica a primeira versão. Para as próximas, escolha uma nova tag.
+Atualize a versão e os links de instalação no README. Confirme que as mudanças estão em `main`, que os testes passaram e que o commit está correto. Para cada versão, escolha uma nova tag.
 
 ```bash
 git switch main
 git pull --ff-only origin main
 git log -1 --oneline
-git tag -a v0.1.0 -m "Private CLI 0.1.0"
-git push origin v0.1.0
+git tag -a v0.1.1 -m "Private CLI 0.1.1"
+git push origin v0.1.1
 ```
 
 Acompanhe a execução em [Actions](https://github.com/Malnati/private-cli/actions/workflows/release.yml). O workflow executa a suíte, gera um único pacote e testa esse mesmo arquivo no Ubuntu 22.04 e 24.04. Só a etapa de publicação recebe permissão de escrita. Ela verifica o SHA-256 e anexa o pacote e `SHA256SUMS` à [release](https://github.com/Malnati/private-cli/releases).
@@ -42,7 +42,7 @@ Acompanhe a execução em [Actions](https://github.com/Malnati/private-cli/actio
 A publicação da release no GitHub é automática. A atualização do [repositório APT](https://malnati.github.io/private-cli/apt/InRelease) requer uma assinatura local. Aguarde o sucesso do workflow e execute na máquina de assinatura, com a tag da última release estável.
 
 ```bash
-./packaging/publish-apt.sh v0.1.0
+./packaging/publish-apt.sh v0.1.1
 ```
 
 Use Bash, Git com permissão de envio à branch `gh-pages`, GitHub CLI autenticado, GnuPG, `dpkg-dev` e gzip. O GnuPG precisa ter acesso à subchave privada de assinatura correspondente a [private-cli.asc](../packaging/private-cli.asc). Se o chaveiro for dedicado, defina `GNUPGHOME` com seu caminho absoluto antes de executar o script.
@@ -55,6 +55,7 @@ Aguarde a implantação do [GitHub Pages](https://github.com/Malnati/private-cli
 sudo apt update
 apt-cache policy private-cli
 sudo apt install --only-upgrade private-cli
+private --version
 ```
 
 ### Custódia da chave
