@@ -54,7 +54,9 @@ jobs:
           cat > "$RUNNER_TEMP/notes.md" <<EOF
           ## Instalação no Ubuntu
 
-          Baixe **$deb** e **SHA256SUMS** desta release para a mesma pasta. Nessa pasta, execute
+          [Cadastre o repositório APT assinado](https://github.com/$GITHUB_REPOSITORY#instalar-pelo-apt) para receber atualizações pelo Ubuntu.
+
+          Para instalar esta versão manualmente, baixe **$deb** e **SHA256SUMS** desta release para a mesma pasta. Nessa pasta, execute
 
           ~~~bash
           sha256sum -c SHA256SUMS && sudo apt install ./$deb
