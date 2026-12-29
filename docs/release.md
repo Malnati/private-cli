@@ -6,7 +6,7 @@ O [workflow de release](../.github/workflows/release.yml) publica uma versão es
 
 ## Validar o pacote Ubuntu
 
-Na raiz do projeto, com Bash, Python 3.10+, dpkg e Docker, execute os testes e gere o pacote. Use a versão que pretende publicar.
+Na raiz do projeto, com Bash, Python 3.10+, dpkg e Docker, execute os testes e gere o pacote. Antes de gerar o pacote, atualize `__version__` em [private_cli/__init__.py](../private_cli/__init__.py). O teste de instalação exige que os dois comandos exibam a versão do pacote Debian.
 
 ```bash
 ./test.sh
@@ -32,7 +32,7 @@ No macOS com Homebrew, use um commit já enviado ao GitHub. O [gerador](../packa
 ./packaging/build-formula.sh 0.2.0
 ```
 
-O [workflow do macOS](../.github/workflows/macos.yml) executa [o teste de instalação](../packaging/test-brew.sh) em máquinas descartáveis Apple Silicon e Intel. Em pull requests e pushes na main, a versão de teste é `0.0.0`. Na tag, a fórmula recebe a versão real. A validação inclui `brew test`, os dois comandos fora do checkout, um QR Code local e a remoção.
+O [workflow do macOS](../.github/workflows/macos.yml) executa [o teste de instalação](../packaging/test-brew.sh) em máquinas descartáveis Apple Silicon e Intel. A versão da fórmula vem de `private_cli.__version__` e precisa corresponder à tag de publicação. A validação inclui `brew test`, os dois comandos fora do checkout, um QR Code local e a remoção.
 
 ## Enviar a tag
 
@@ -70,6 +70,7 @@ Aguarde a implantação do [GitHub Pages](https://github.com/Malnati/private-cli
 sudo apt update
 apt-cache policy private-cli
 sudo apt install --only-upgrade private-cli
+private --version
 ```
 
 ### Custódia da chave

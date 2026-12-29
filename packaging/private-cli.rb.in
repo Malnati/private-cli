@@ -35,6 +35,8 @@ class PrivateCli < Formula
 
   test do
     ENV["XDG_CONFIG_HOME"] = (testpath/".config").to_s
+    assert_equal "private-cli #{version}", shell_output("#{bin}/private --version").strip
+    assert_equal "private-cli #{version}", shell_output("#{bin}/private-send --version").strip
     assert_match "Uso private ", shell_output("#{bin}/private --help")
     assert_match "Uso private send ", shell_output("#{bin}/private-send --help")
     assert_match "default", shell_output("#{bin}/private provider list")

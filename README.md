@@ -25,6 +25,7 @@ Com o [Homebrew](https://brew.sh/pt-br/) instalado, use o [tap do projeto](https
 
 ```bash
 brew install malnati/tap/private-cli
+private --version
 private --help
 private-send --help
 private provider list
@@ -79,6 +80,7 @@ Confira a origem do pacote e execute os comandos em qualquer diretório, sem cre
 
 ```bash
 apt-cache policy private-cli
+private --version
 private --help
 private-send --help
 private provider list
@@ -93,7 +95,10 @@ Depois do cadastro, `sudo apt update` e `sudo apt upgrade` incluem as novas vers
 ```bash
 sudo apt update
 sudo apt install --only-upgrade private-cli
+private --version
 ```
+
+A partir da versão 0.1.1, `private --version` e `private-send --version` mostram a versão local sem acessar a rede. Após atualizar para esta release, ambos exibem `private-cli 0.2.0`. Na versão 0.1.0, consulte `apt-cache policy private-cli` antes de atualizar.
 
 ### Instalar o pacote avulso
 
@@ -151,6 +156,7 @@ Consulte o [guia de integrações](docs/integracoes.md) para publicar texto, eve
 
 | Objetivo | Exemplo |
 | --- | --- |
+| Consultar a versão instalada | `private --version` |
 | Conferir a visão geral | `private overview --all` |
 | Configurar o PWA | `private provider link default --qr` |
 | Localizar um tópico | `private topic list --all --search ci` |
@@ -169,6 +175,7 @@ Para executar a partir do código-fonte, use Git e Python 3.10+. Na raiz do proj
 git clone https://github.com/Malnati/private-cli.git
 cd private-cli
 ./test.sh
+./private.sh --version
 ./private.sh --help
 ```
 

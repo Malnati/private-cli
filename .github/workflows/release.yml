@@ -65,6 +65,7 @@ jobs:
 
           ~~~bash
           brew install malnati/tap/private-cli
+          private --version
           private --help
           private-send --help
           ~~~
@@ -79,6 +80,7 @@ jobs:
 
           ~~~bash
           sha256sum -c SHA256SUMS && sudo apt install ./$deb
+          private --version
           private --help
           private-send --help
           ~~~

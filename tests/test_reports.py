@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+from private_cli import __version__
 from private_cli.api import Error
 from private_cli.profiles import Registry
 from tests.test_commands import (
@@ -22,6 +23,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class Reports(Terminal):
+    def launcher_env(self):
+        return dict(
+            PATH=os.pathsep.join([str(Path(sys.executable).parent), os.defpath]),
+            XDG_CONFIG_HOME=str(self.home),
+        )
+
     def test_help(self):
         from private_cli.arguments import parser
 
@@ -31,6 +38,21 @@ class Reports(Terminal):
         for bad in ["--wat", "pwa unknown", "topic list --unsupported"]:
             self.fail_cli(bad)
             self.http.assert_not_called()
+
+    def test_version(self):
+        for script in ("private.sh", "send.sh"):
+            with self.subTest(script=script):
+                result = subprocess.run(
+                    [str(ROOT / script), "--version"],
+                    cwd=self.home,
+                    env=self.launcher_env(),
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                    timeout=5,
+                )
+                self.assertEqual(result.stdout, f"private-cli {__version__}\n")
+                self.assertEqual(result.stderr, "")
 
     def test_human_output(self):
         self.assertIn(
@@ -122,14 +144,10 @@ class Reports(Terminal):
                 ("send.sh", ["--provider", "unknown", "ci"], 1),
             ]:
                 with self.subTest(shell=shell, script=script, parameters=parameters):
-                    env = dict(
-                        PATH=os.pathsep.join([str(Path(sys.executable).parent), os.defpath]),
-                        XDG_CONFIG_HOME=str(self.home),
-                    )
                     result = subprocess.run(
                         [shell, str(ROOT / script), *parameters],
                         cwd=self.home,
-                        env=env,
+                        env=self.launcher_env(),
                         capture_output=True,
                         check=False,
                         timeout=5,
