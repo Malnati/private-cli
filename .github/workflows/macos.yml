@@ -32,7 +32,7 @@ jobs:
           ./packaging/build-formula.sh "$version"
       - name: Instalar, testar e remover pelo Homebrew
         run: ./packaging/test-brew.sh
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: github.ref_type == 'tag' && matrix.os == 'macos-26'
         with:
           name: homebrew
