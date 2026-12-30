@@ -5,17 +5,23 @@ here=$(cd "$(dirname "$0")" && pwd)
 site=${1:?Informe o diretório do site ou a URL do Pages}
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
-if [[ $site == https://* ]]; then
-    site=${site%/}
-    curl -fsSL --retry 3 "$site/apt/private-cli.asc" -o "$work/key.asc"
-    curl -fsSL --retry 3 "$site/apt/InRelease" -o "$work/InRelease"
-else
+site=${site%/}
+if [[ $site != https://* ]]; then
     site=file://$(realpath "$site")
-    cp "${site#file://}/apt/private-cli.asc" "$work/key.asc"
-    cp "${site#file://}/apt/InRelease" "$work/InRelease"
 fi
+fetch() {
+    if [[ $site == https://* ]]; then
+        curl -fsSL --retry 3 --max-time 60 "$site/apt/$1" -o "$2"
+    else
+        cp "${site#file://}/apt/$1" "$2"
+    fi
+}
+fetch private-cli.asc "$work/key.asc"
+fetch InRelease "$work/InRelease"
+fetch Release.gpg "$work/Release.gpg"
 cmp "$here/private-cli.asc" "$work/key.asc"
 cmp "$here/apt/InRelease" "$work/InRelease"
+cmp "$here/apt/Release.gpg" "$work/Release.gpg"
 cd "$work"
 mkdir -p lists/partial archives/partial empty
 touch status
@@ -42,6 +48,13 @@ version=${version%_all.deb}
 [[ $(apt-cache policy private-cli | awk '/Candidate:/ {print $2}') == "$version" ]]
 apt-get download private-cli
 printf '%s  %s\n' "$digest" "$deb" | sha256sum -c -
+# Um cliente com índice em cache ainda pode solicitar uma versão anterior.
+while read -r hash package; do
+    [[ $package == "$path" ]] && continue
+    [[ $package =~ ^pool/private-cli_[0-9]+\.[0-9]+\.[0-9]+_all\.deb$ ]]
+    fetch "$package" "${package#pool/}"
+    printf '%s  %s\n' "$hash" "${package#pool/}" | sha256sum -c -
+done < "$here/apt/pool.sha256"
 dpkg-deb -x "$deb" extract
 # O lançador Debian usa /usr/lib absoluto. Teste o módulo extraído sem instalar.
 cli=extract/usr/lib/private-cli/private
