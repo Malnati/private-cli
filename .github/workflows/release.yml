@@ -61,21 +61,23 @@ jobs:
           cat > "$RUNNER_TEMP/notes.md" <<EOF
           ## Instalação no macOS
 
-          Com o [Homebrew](https://brew.sh/), crie um tap local uma única vez e instale a fórmula desta release.
+          Com o [Homebrew](https://brew.sh/), instale a versão estável pelo [tap público](https://github.com/Malnati/homebrew-tap).
+
+          ~~~bash
+          brew install malnati/tap/private-cli
+          private --version
+          private-send --help
+          ~~~
+
+          A fórmula inclui Python e suporte a QR Codes em Macs Apple Silicon e Intel. Para atualizar, execute **brew update** e **brew upgrade malnati/tap/private-cli**. O tap verifica novas releases a cada seis horas.
+
+          Para instalar especificamente a versão **$GITHUB_REF_NAME** sem usar o tap público, crie um tap local uma única vez e baixe a fórmula anexada.
 
           ~~~bash
           brew tap-new local/private-cli
           curl -fL https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/private-cli.rb -o "\$(brew --repository local/private-cli)/Formula/private-cli.rb" &&
             brew install local/private-cli/private-cli
           ~~~
-
-          A fórmula foi testada em Apple Silicon e Intel e inclui Python e suporte a QR Codes. Como alternativa, quando a versão estiver no tap público, use o comando abaixo.
-
-          ~~~bash
-          brew install malnati/tap/private-cli
-          ~~~
-
-          Confira a instalação com **private --version** e **private-send --help**.
 
           ## Instalação no Ubuntu
 
