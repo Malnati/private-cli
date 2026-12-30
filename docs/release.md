@@ -56,27 +56,54 @@ O [tap](https://github.com/Malnati/homebrew-tap) consulta a release estável per
 
 ## Publicar no APT
 
-A publicação da release no GitHub é automática. A atualização do [repositório APT](https://malnati.github.io/private-cli/apt/InRelease) requer uma assinatura local. Aguarde o sucesso do workflow e execute na máquina de assinatura, com a tag da última release estável.
+O [workflow do Pages](../.github/workflows/apt.yml) publica a fonte assinada em `https://malnati.github.io/private-cli/apt/`. A chave pública e o cadastro dos clientes permanecem iguais. A [release](https://github.com/Malnati/private-cli/releases/latest) pode ser mais recente que o índice. O APT só oferece versões que passaram pela assinatura local.
+
+### Preparar uma atualização
+
+Na máquina de assinatura, use Bash, Git, GitHub CLI autenticado, GnuPG, dpkg-dev e gzip. O chaveiro deve conter a subchave privada correspondente a [private-cli.asc](../packaging/private-cli.asc). Se o chaveiro for dedicado, defina `GNUPGHOME` com seu caminho absoluto. Mantenha a chave privada fora do Git e do Actions.
+
+Depois de publicar a release estável, execute o exemplo abaixo, ajustando a versão. O [script de assinatura](../packaging/publish-apt.sh) aceita a última release estável e exige uma versão maior que a anterior. Ele preserva os hashes antigos, verifica os pacotes, gera as assinaturas e modifica somente três arquivos públicos. Revise o resultado antes de enviar.
 
 ```bash
+git switch main
+git pull --ff-only origin main
+git switch -c apt/v0.2.0
 ./packaging/publish-apt.sh v0.2.0
+git diff -- packaging/apt
+git add -- packaging/apt/{InRelease,Release.gpg,pool.sha256}
+git commit -m "Publicar o índice APT da versão 0.2.0"
+git push -u origin HEAD
+gh pr create --base main --fill
 ```
 
-Use Bash, Git com permissão de envio à branch `gh-pages`, GitHub CLI autenticado, GnuPG, `dpkg-dev` e gzip. O GnuPG precisa ter acesso à subchave privada de assinatura correspondente a [private-cli.asc](../packaging/private-cli.asc). Se o chaveiro for dedicado, defina `GNUPGHOME` com seu caminho absoluto antes de executar o script.
+O PR reconstrói o site sem acesso à chave privada. [apt-index.sh](../packaging/apt-index.sh) baixa os pacotes de GitHub Releases e verifica versão, nome, arquitetura e os hashes registrados em [pool.sha256](../packaging/apt/pool.sha256). Preserve os arquivos das releases antigas para clientes com índices em cache. O índice oferece só a versão mais recente. Se o conteúdo reconstruído divergir dos metadados assinados, o deploy fica bloqueado.
 
-O [script](../packaging/publish-apt.sh) baixa o pacote e o SHA-256 da release, verifica nome, arquitetura e versão e impede a substituição de um pacote por outro de mesmo nome. Ele gera o índice da versão mais recente, assina `InRelease` e `Release.gpg`, verifica as assinaturas com a chave pública do projeto e envia os arquivos a `gh-pages`. Pacotes anteriores ficam disponíveis para clientes com índices em cache.
+### Validar e publicar
 
-Aguarde a implantação do [GitHub Pages](https://github.com/Malnati/private-cli/actions/workflows/pages/pages-build-deployment) e confira a versão candidata em uma máquina com a [fonte cadastrada](../README.md#instalar-pelo-apt).
+Para repetir os testes localmente, execute na raiz do projeto. Os testes usam o cliente APT com fontes, chave e caches temporários. Não exigem sudo nem instalam o pacote no sistema.
 
 ```bash
+site=$(mktemp -d)/site
+./packaging/build-apt.sh "$site"
+./packaging/test-apt.sh "$site"
+```
+
+Em **Settings → Pages**, selecione **GitHub Actions** como fonte. Em **Settings → Environments → github-pages**, autorize a branch `main` para deploy. Após o merge, acompanhe [APT no GitHub Pages](https://github.com/Malnati/private-cli/actions/workflows/apt.yml). Para republicar o mesmo índice, use **Run workflow** na `main`. Somente o job de deploy recebe permissões de escrita no Pages e de emissão do token OIDC.
+
+O job final confere o commit em `deployment.txt` e verifica a fonte pública com APT, inclusive o download e o hash do pacote. Confira também na máquina do usuário com a [fonte cadastrada](../README.md#instalar-pelo-apt).
+
+```bash
+./packaging/test-apt.sh https://malnati.github.io/private-cli
 sudo apt update
 apt-cache policy private-cli
 sudo apt install --only-upgrade private-cli
 private --version
 ```
 
+Em caso de falha, confira o log da etapa, os arquivos da release e as assinaturas. Corrija a causa antes de repetir o deploy. Para restaurar o último índice válido, reverta a alteração dos três arquivos em um PR. Não desative a verificação de assinaturas.
+
 ### Custódia da chave
 
 Mantenha o chaveiro privado fora do projeto, com acesso restrito ao responsável pela publicação. Faça um backup criptografado da chave principal, da subchave e do certificado de revogação em armazenamento seguro. Nunca envie material privado ao Git, aos logs ou ao Pages.
 
-A subchave atual vence em **28 de dezembro de 2029**. Antes dessa data, renove a subchave ou adicione uma nova à chave principal. Exporte novamente a chave pública, atualize `packaging/private-cli.asc` e o SHA-256 no README e publique o novo certificado. Oriente os usuários a repetir o cadastro antes de passar a assinar com uma nova subchave.
+A subchave atual vence em **28 de dezembro de 2029**. Antes dessa data, renove a subchave ou adicione uma nova à chave principal. Exporte novamente a chave pública, atualize `packaging/private-cli.asc` e o SHA-256 no README e em `packaging/build-apt.sh` e publique o novo certificado. Oriente os usuários a repetir o cadastro antes de passar a assinar com uma nova subchave.

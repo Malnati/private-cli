@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private CLI · Repositório APT para Ubuntu</title>
+<style>
+  body{margin:10vh auto;padding:0 6vw;max-width:44rem;font:1.1rem/1.55 system-ui;color:#182934}
+  h1{font-size:clamp(2rem,6vw,3rem);line-height:1.15;margin:.6em 0}
+  a{color:#0b625b;text-underline-offset:.2em}
+  code{font-size:.95em;overflow-wrap:anywhere}
+  header{border-top:5px solid #107769;padding-top:1.5rem;color:#0b625b;font-weight:bold}
+  section{margin:2.4rem 0;border-top:1px solid #bed1d0}
+  h2{font-size:1.3rem}
+  pre{padding:1rem;background:#eef5f4;white-space:pre-wrap}
+</style>
+<header>Private CLI · Ubuntu</header>
+<main>
+<h1>Repositório APT assinado</h1>
+<p>Instale os comandos <code>private</code> e <code>private-send</code> no Ubuntu 22.04 ou 24.04. Cadastre a fonte uma vez para receber as próximas versões pelo APT.</p>
+<p><a href="https://github.com/Malnati/private-cli#instalar-pelo-apt"><strong>Ver instruções de instalação</strong></a> · <a href="https://github.com/Malnati/private-cli/releases/latest">Baixar o pacote avulso</a></p>
+<section>
+<h2>Atualizar uma instalação com a fonte cadastrada</h2>
+<pre><code>sudo apt update
+sudo apt install --only-upgrade private-cli</code></pre>
+</section>
+<section>
+<h2>Verificar a origem</h2>
+<p>Impressão digital da <a href="apt/private-cli.asc">chave pública</a></p>
+<code>966A 471A C9C8 E05D 60CF 5747 B555 7784 DFED 9CAD</code>
+<p><a href="apt/InRelease">Índice assinado</a> · <a href="apt/Packages">Pacotes</a> · <a href="https://github.com/Malnati/private-cli">Código-fonte</a></p>
+</section>
+</main>
+</html>

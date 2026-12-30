@@ -107,7 +107,7 @@ sudo apt install --only-upgrade private-cli
 private --version
 ```
 
-A partir da versão 0.1.1, `private --version` e `private-send --version` mostram a versão local sem acessar a rede. Após atualizar para esta release, ambos exibem `private-cli 0.2.0`. Na versão 0.1.0, consulte `apt-cache policy private-cli` antes de atualizar.
+A partir da versão 0.1.1, `private --version` e `private-send --version` mostram a versão local sem acessar a rede. A versão candidata do APT depende do [último índice assinado](docs/release.md#publicar-no-apt) e pode ser anterior à release do GitHub. Na versão 0.1.0, consulte `apt-cache policy private-cli` antes de atualizar.
 
 ### Instalar o pacote avulso
 
