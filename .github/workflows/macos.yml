@@ -1,0 +1,40 @@
+name: Homebrew
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  brew:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_ANALYTICS: 1
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Testar o CLI e gerar a fórmula
+        run: |
+          uname -m
+          ./test.sh
+          version=$(python3 -c 'from private_cli import __version__; print(__version__)')
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "v$version"; fi
+          ./packaging/build-formula.sh "$version"
+      - name: Instalar, testar e remover pelo Homebrew
+        run: ./packaging/test-brew.sh
+      - uses: actions/upload-artifact@v6
+        if: github.ref_type == 'tag' && matrix.os == 'macos-26'
+        with:
+          name: homebrew
+          path: dist/private-cli.rb
+          if-no-files-found: error

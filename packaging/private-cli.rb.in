@@ -1,0 +1,64 @@
+class PrivateCli < Formula
+  desc "Manage Private Topic and send messages from the terminal"
+  homepage "https://github.com/Malnati/private-cli"
+  url "@URL@"
+  version "@VERSION@"
+  sha256 "@SHA256@"
+  license "MIT"
+
+  depends_on :macos
+
+  on_arm do
+    depends_on "python@3.13"
+  end
+
+  # Homebrew no longer ships a macOS Intel bottle for Python 3.13.
+  on_intel do
+    resource "python-intel" do
+      url "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.13.18%2B20261215-x86_64-apple-darwin-install_only_stripped.tar.gz"
+      sha256 "f42a1c210e73a27dcbecb5bafc0ef6733b5d9f2606c73fc714ecef3e3428cfc0"
+    end
+  end
+
+  resource "qrcode" do
+    url "https://files.pythonhosted.org/packages/8f/b2/7fc2931bfae0af02d5f53b174e9cf701adbb35f39d69c2af63d4a39f81a9/qrcode-8.2.tar.gz"
+    sha256 "35c3f2a4172b33136ab9f6b3ef1c00260dd2f66f858f24d88418a015f446506c"
+  end
+
+  def install
+    if Hardware::CPU.intel?
+      (libexec/"runtime").install resource("python-intel")
+      python = libexec/"runtime/bin/python3.13"
+      system python, "-c", "import ssl; assert ssl.create_default_context(cafile='/etc/ssl/cert.pem').get_ca_certs()"
+    else
+      python = Formula["python@3.13"].opt_bin/"python3.13"
+    end
+    libexec.install "private.py" => "private"
+    libexec.install "private_cli"
+    resource("qrcode").stage do
+      libexec.install "qrcode"
+      libexec.install "LICENSE" => "LICENSE.qrcode"
+    end
+
+    (bin/"private").write <<~SH
+      #!/bin/sh
+      #{'export SSL_CERT_FILE="${SSL_CERT_FILE:-/etc/ssl/cert.pem}"' if Hardware::CPU.intel?}
+      exec "#{python}" -E -s -B -X utf8 "#{libexec}/private" "$@"
+    SH
+    (bin/"private-send").write <<~SH
+      #!/bin/sh
+      exec "#{bin}/private" send "$@"
+    SH
+    chmod 0755, [bin/"private", bin/"private-send"]
+  end
+
+  test do
+    ENV["XDG_CONFIG_HOME"] = (testpath/".config").to_s
+    assert_equal "private-cli #{version}", shell_output("#{bin}/private --version").strip
+    assert_equal "private-cli #{version}", shell_output("#{bin}/private-send --version").strip
+    assert_match "Uso private ", shell_output("#{bin}/private --help")
+    assert_match "Uso private send ", shell_output("#{bin}/private-send --help")
+    assert_match "default", shell_output("#{bin}/private provider list")
+    assert_match "Link público", shell_output("#{bin}/private provider link default --qr")
+  end
+end

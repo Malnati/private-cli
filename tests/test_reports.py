@@ -23,6 +23,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class Reports(Terminal):
+    def launcher_env(self):
+        return dict(
+            PATH=os.pathsep.join([str(Path(sys.executable).parent), os.defpath]),
+            XDG_CONFIG_HOME=str(self.home),
+        )
+
     def test_help(self):
         from private_cli.arguments import parser
 
@@ -39,7 +45,7 @@ class Reports(Terminal):
                 result = subprocess.run(
                     [str(ROOT / script), "--version"],
                     cwd=self.home,
-                    env=dict(PATH=os.defpath, XDG_CONFIG_HOME=str(self.home)),
+                    env=self.launcher_env(),
                     capture_output=True,
                     text=True,
                     check=True,
@@ -138,11 +144,10 @@ class Reports(Terminal):
                 ("send.sh", ["--provider", "unknown", "ci"], 1),
             ]:
                 with self.subTest(shell=shell, script=script, parameters=parameters):
-                    env = dict(PATH=os.defpath, XDG_CONFIG_HOME=str(self.home))
                     result = subprocess.run(
                         [shell, str(ROOT / script), *parameters],
                         cwd=self.home,
-                        env=env,
+                        env=self.launcher_env(),
                         capture_output=True,
                         check=False,
                         timeout=5,

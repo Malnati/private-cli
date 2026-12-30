@@ -2,7 +2,7 @@
 
 # Operar uma caixa pelo terminal
 
-Após a [instalação no Ubuntu](../README.md#instalação-no-ubuntu), use `private` em qualquer diretório. O comando `private-send` equivale a `private send`. Os exemplos com `read -s` usam Bash. Em automações, forneça as credenciais pelo gerenciador de segredos do serviço.
+Após instalar no [macOS](../README.md#instalação-no-macos) ou no [Ubuntu](../README.md#instalação-no-ubuntu), use `private` em qualquer diretório. O comando `private-send` equivale a `private send`. Os exemplos com `read -s` usam Bash. Em automações, forneça as credenciais pelo gerenciador de segredos do serviço.
 
 ## Provedores
 

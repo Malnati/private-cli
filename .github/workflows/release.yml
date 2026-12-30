@@ -1,4 +1,4 @@
-name: Publicar pacote Ubuntu
+name: Publicar Private CLI
 on:
   push:
     tags: ['v*']
@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Validar a tag e gerar o pacote
@@ -26,7 +26,7 @@ jobs:
           for ver in 22.04 24.04; do
             docker run --rm -i -v "$PWD/dist:/pkg:ro" "ubuntu:$ver" sh -s < packaging/test-deb.sh
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: pacote
           path: |
@@ -34,15 +34,22 @@ jobs:
             dist/SHA256SUMS
           if-no-files-found: error
 
+  macos:
+    uses: ./.github/workflows/macos.yml
+
   release:
-    needs: package
+    needs: [package, macos]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: pacote
+          path: dist
+      - uses: actions/download-artifact@v7
+        with:
+          name: homebrew
           path: dist
       - name: Publicar no GitHub Releases
         working-directory: dist
@@ -52,6 +59,24 @@ jobs:
           sha256sum -c SHA256SUMS
           deb="private-cli_${GITHUB_REF_NAME#v}_all.deb"
           cat > "$RUNNER_TEMP/notes.md" <<EOF
+          ## Instalação no macOS
+
+          Com o [Homebrew](https://brew.sh/), crie um tap local uma única vez e instale a fórmula desta release.
+
+          ~~~bash
+          brew tap-new local/private-cli
+          curl -fL https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/private-cli.rb -o "\$(brew --repository local/private-cli)/Formula/private-cli.rb" &&
+            brew install local/private-cli/private-cli
+          ~~~
+
+          A fórmula foi testada em Apple Silicon e Intel e inclui Python e suporte a QR Codes. Como alternativa, quando a versão estiver no tap público, use o comando abaixo.
+
+          ~~~bash
+          brew install malnati/tap/private-cli
+          ~~~
+
+          Confira a instalação com **private --version** e **private-send --help**.
+
           ## Instalação no Ubuntu
 
           [Cadastre o repositório APT assinado](https://github.com/$GITHUB_REPOSITORY#instalar-pelo-apt) para receber atualizações pelo Ubuntu.
@@ -71,4 +96,4 @@ jobs:
           EOF
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
             --verify-tag --generate-notes --title "Private CLI $GITHUB_REF_NAME" \
-            --notes-file "$RUNNER_TEMP/notes.md" "$deb" SHA256SUMS
+            --notes-file "$RUNNER_TEMP/notes.md" "$deb" SHA256SUMS private-cli.rb
