@@ -19,6 +19,12 @@
 
 Administre o [Private Topic](https://github.com/Malnati/private-topic) e envie mensagens pelo terminal. O CLI segue os fluxos do [Private Dashboard](https://github.com/Malnati/private-dashboard) e acessa diretamente a API HTTPS de cada provedor. Os perfis e apelidos ficam no computador do operador. Tópicos, permissões, aparelhos e entregas ficam no servidor.
 
+## Do terminal ao PWA
+
+Configure os dois Workers na Cloudflare, vincule o iPhone e envie a primeira mensagem pelo Ubuntu.
+
+**[Abrir o guia interativo](https://malnati.github.io/private-cli/docs/setup.html)** · [Ler o guia em Markdown](docs/setup.md)
+
 ## Instalação no macOS
 
 Com o [Homebrew](https://brew.sh/pt-br/), instale o Private CLI pelo [tap público](https://github.com/Malnati/homebrew-tap). A fórmula inclui Python 3.13 e suporte a QR Codes em Macs Apple Silicon e Intel.

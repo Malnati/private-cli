@@ -9,6 +9,7 @@ verify=$(mktemp -d)
 trap 'rm -rf -- "$verify"' EXIT
 mkdir "$site"
 install -m 0644 "$source_dir/index.html" "$site/index.html"
+install -Dm 0644 "$here/../docs/setup.html" "$site/docs/setup.html"
 mkdir "$site/apt"
 cd "$site/apt"
 install -m 0644 "$source_dir/redirect.html" index.html
