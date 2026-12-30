@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Execute na máquina de assinatura depois da publicação no GitHub Releases.
+# Na máquina de assinatura, prepare a atualização para revisão em main.
 set -euo pipefail
 umask 022
 repo=Malnati/private-cli
 key=966A471AC9C8E05D60CF5747B5557784DFED9CAD
-public_key="$(cd "$(dirname "$0")" && pwd)/private-cli.asc"
+here=$(cd "$(dirname "$0")" && pwd)
 tag=${1:?Uso: packaging/publish-apt.sh vMAJOR.MINOR.PATCH}
 [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
 version=${tag#v}
@@ -13,38 +13,17 @@ work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 cd "$work"
 
-# Importe só a chave pública em um chaveiro separado para validar o resultado.
-mkdir -m 700 verify
-gpg --homedir "$work/verify" --batch --import "$public_key"
-gpg --homedir "$work/verify" --batch --list-keys "$key" >/dev/null
 [[ $(gh api "repos/$repo/releases/latest" --jq .tag_name) == "$tag" ]] || {
     echo "Use a tag da release estável mais recente." >&2
     exit 1
 }
-gh release download "$tag" --repo "$repo" --pattern "$deb" --pattern SHA256SUMS
-[[ $(sha256sum "$deb") == "$(cat SHA256SUMS)" ]]
-[[ $(dpkg-deb -f "$deb" Package) == private-cli ]]
-[[ $(dpkg-deb -f "$deb" Version) == "$version" ]]
-[[ $(dpkg-deb -f "$deb" Architecture) == all ]]
+gh release download "$tag" --repo "$repo" --pattern SHA256SUMS
+read -r digest name extra < SHA256SUMS
+[[ $name == "$deb" && $digest =~ ^[0-9a-f]{64}$ && -z $extra ]]
+cp "$here/apt/pool.sha256" pool.sha256
+printf '%s  pool/%s\n' "$digest" "$deb" >> pool.sha256
+"$here/apt-index.sh" "$work/pool.sha256"
 
-git clone --quiet --depth 1 --single-branch --branch gh-pages "https://github.com/$repo.git" site
-mkdir -p site/apt/pool
-cd site/apt
-if [[ -f Packages ]]; then
-    previous=$(awk '/^Version: / { print $2; exit }' Packages)
-    dpkg --compare-versions "$version" ge "$previous"
-fi
-if [[ -f pool/$deb ]]; then
-    cmp "$work/$deb" "pool/$deb"
-fi
-install -m 0644 "$work/$deb" pool/
-install -m 0644 "$public_key" private-cli.asc
-
-# O índice aponta para a versão mais recente. Mantenha os pacotes antigos
-# disponíveis para clientes com uma cópia anterior do índice.
-dpkg-scanpackages --hash sha256 pool /dev/null > Packages
-grep -Fx "Filename: pool/$deb" Packages
-gzip -n -9 -c Packages > Packages.gz
 {
     echo 'Origin: Malnati'
     echo 'Label: Private CLI'
@@ -56,12 +35,12 @@ gzip -n -9 -c Packages > Packages.gz
     done
 } > Release
 
-sign=(gpg --batch --yes --local-user "$key" --digest-algo SHA256)
+sign=(gpg --batch --local-user "$key" --digest-algo SHA256)
 "${sign[@]}" --clearsign --output InRelease Release
 "${sign[@]}" --armor --detach-sign --output Release.gpg Release
+mkdir -m 700 verify
+gpg --homedir "$work/verify" --batch --import "$here/private-cli.asc"
 gpg --homedir "$work/verify" --batch --verify InRelease
 gpg --homedir "$work/verify" --batch --verify Release.gpg Release
-
-git add -- pool/"$deb" private-cli.asc Packages Packages.gz Release Release.gpg InRelease
-git commit -m "Publicar private-cli $tag no repositório APT"
-git push origin HEAD:gh-pages
+install -m 0644 InRelease Release.gpg pool.sha256 "$here/apt/"
+echo "Índice assinado para $tag. Revise os três arquivos de packaging/apt e abra um PR para main."
