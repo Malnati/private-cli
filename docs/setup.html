@@ -1,0 +1,1499 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Configure Private Topic, Private Subscriber e Private CLI no Ubuntu, no GitHub e na Cloudflare. Teste a entrega no iPhone.">
+<title>Do terminal ao PWA · Private CLI</title>
+<style>
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: light;
+  --ink: #122c3c;
+  --muted: #506473;
+  --green: #076958;
+  --line: #dce5e7;
+  --mint: #d9f6ed;
+  --navy: #0b2335;
+  --mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --top: 70px;
+}
+body {
+  margin: 0;
+  font:
+    16px/1.63 system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  color: var(--ink);
+  background: #fff;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+a {
+  touch-action: manipulation;
+}
+button {
+  background: none;
+  cursor: pointer;
+  border: 0;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+:focus-visible {
+  outline: 3px solid #cc600d;
+  outline-offset: 4px;
+}
+a {
+  color: var(--green);
+  text-underline-offset: 3px;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+svg {
+  display: block;
+  flex-shrink: 0;
+}
+[hidden] {
+  display: none !important;
+}
+.skip {
+  position: fixed;
+  top: -100px;
+  background: white;
+  padding: 12px;
+  z-index: 20;
+}
+.skip:focus {
+  top: 5px;
+  left: 5px;
+}
+header {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.shell {
+  width: min(1250px, 93%);
+  margin: auto;
+}
+.bar,
+.brand,
+.bar a,
+.bar button,
+.row,
+.progress-label,
+.copy,
+.done,
+.deploy,
+.boxhead {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.bar {
+  min-height: var(--top);
+  gap: 22px;
+}
+.brand {
+  font-weight: 790;
+  font-size: 21px;
+  letter-spacing: -0.8px;
+  white-space: nowrap;
+}
+.brand svg {
+  width: 36px;
+  height: 36px;
+}
+.brand span {
+  color: var(--green);
+  margin-left: -4px;
+}
+.bar .caption {
+  color: var(--muted);
+  border-left: 1px solid var(--line);
+  padding: 2px 0 2px 21px;
+  font-size: 14px;
+}
+.space {
+  flex: 1;
+}
+.bar a,
+.bar button,
+.reset {
+  font-size: 14px;
+  color: #375362;
+  text-decoration: none;
+  font-weight: 600;
+  padding: 7px 3px;
+}
+.bar a:hover,
+.bar button:hover,
+.reset:hover {
+  color: var(--green);
+  text-decoration: underline;
+}
+.bar .menu {
+  display: none;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 246px minmax(0, 1fr);
+  gap: clamp(34px, 4vw, 74px);
+  align-items: start;
+}
+aside {
+  position: sticky;
+  top: calc(var(--top) + 1px);
+  padding: 39px 22px 24px 0;
+  height: calc(100vh - var(--top) - 2px);
+  overflow-y: auto;
+  border-right: 1px solid var(--line);
+  background: white;
+}
+.progress-label {
+  justify-content: space-between;
+  margin: 0 9px;
+  color: #455c6b;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 750;
+}
+#count {
+  font: 600 13px var(--mono);
+  letter-spacing: 0;
+  color: var(--green);
+}
+progress {
+  appearance: none;
+  display: block;
+  border: 0;
+  background: #e7edef;
+  border-radius: 6px;
+  height: 6px;
+  width: calc(100% - 18px);
+  margin: 13px 9px 24px;
+  overflow: hidden;
+  accent-color: var(--green);
+}
+progress::-webkit-progress-bar {
+  background: #e7edef;
+}
+progress::-webkit-progress-value {
+  background: #159a79;
+  border-radius: 6px;
+}
+progress::-moz-progress-bar {
+  background: #159a79;
+}
+nav {
+  display: grid;
+  gap: 4px;
+}
+nav a {
+  color: #425b68;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 540;
+  line-height: 1.25;
+  padding: 10px;
+  border-radius: 9px;
+}
+nav a:hover {
+  background: #f4f7f7;
+}
+nav [aria-current='step'] {
+  color: #075f53;
+  background: #e4f7f1;
+  font-weight: 700;
+}
+nav .n {
+  display: grid;
+  place-items: center;
+  height: 25px;
+  width: 25px;
+  border: 1px solid #d3dfe2;
+  border-radius: 50%;
+  font: 12px var(--mono);
+  color: var(--muted);
+  background: white;
+  flex-shrink: 0;
+}
+nav [aria-current='step'] .n,
+nav .checked .n {
+  background: var(--green);
+  color: white;
+  border-color: var(--green);
+}
+.reset {
+  display: block;
+  margin: 20px 9px 0;
+  border-top: 1px solid var(--line);
+  padding: 16px 0 4px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: left;
+  width: calc(100% - 18px);
+}
+main {
+  min-width: 0;
+  padding: 34px 0 70px;
+}
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 90% 90%, #13505b, transparent 68%),
+    linear-gradient(105deg, #0b2033, #10354a);
+  color: white;
+  padding: clamp(28px, 3vw, 46px);
+}
+.hero .scene {
+  position: absolute;
+  right: 1%;
+  width: 42%;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: -1;
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: #8af1cf;
+  font: 600 12px/1.4 var(--mono);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.eyebrow i {
+  width: 4px;
+  height: 4px;
+  background: #80cabd;
+  border-radius: 50%;
+}
+h1 {
+  margin: 17px 0 12px;
+  font-size: clamp(35px, 3.6vw, 53px);
+  font-weight: 760;
+  letter-spacing: -0.052em;
+  line-height: 1.08;
+}
+h1 span {
+  color: #78efcd;
+}
+.hero p {
+  width: 58%;
+  max-width: 495px;
+  line-height: 1.55;
+  color: #d3e6ef;
+  margin: 0;
+  font-size: 16px;
+}
+.prereq {
+  margin: 20px 0 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  background: #f4f7f9;
+  border-radius: 12px;
+  padding: 16px 19px;
+  font-size: 14px;
+  color: #385161;
+}
+.prereq svg {
+  margin-top: 2px;
+}
+.prereq p {
+  margin: 0;
+}
+section {
+  padding: 36px 0 40px;
+  scroll-margin-top: calc(var(--top) + 3px);
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+section:last-of-type {
+  border-bottom: 0;
+}
+h2 {
+  margin: 0 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: clamp(23px, 2vw, 30px);
+  line-height: 1.22;
+  letter-spacing: -0.035em;
+}
+h2:focus {
+  outline: none;
+}
+.step {
+  font: 650 16px var(--mono);
+  letter-spacing: 0;
+  color: #076958;
+  background: var(--mint);
+  padding: 10px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+p {
+  margin: 14px 0;
+}
+strong {
+  font-weight: 680;
+}
+li {
+  margin: 9px 0;
+  padding-left: 3px;
+}
+li::marker {
+  color: var(--green);
+  font-weight: 700;
+}
+ol {
+  padding-left: 22px;
+}
+code {
+  font: 0.91em/1.5 var(--mono);
+  background: #edf3f4;
+  padding: 0.14em 0.32em;
+  border-radius: 4px;
+  color: #174d55;
+  overflow-wrap: anywhere;
+}
+.config {
+  border: 1px solid #c5dfdb;
+  padding: 21px 23px;
+  background: #f4fbf9;
+  border-radius: 14px;
+  margin: 20px 0 24px;
+}
+.config h3,
+.qr h3 {
+  font-size: 17px;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+.config p,
+.qr p {
+  font-size: 14px;
+  margin: 3px 0;
+  color: #405e68;
+}
+.fields {
+  margin-top: 15px;
+  display: grid;
+  grid-template-columns: 1fr 1.6fr 1.1fr;
+  gap: 14px;
+}
+label {
+  font-weight: 650;
+  font-size: 14px;
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+input {
+  font: 15px var(--mono);
+  background: white;
+  border: 1px solid #9fb7b8;
+  border-radius: 7px;
+  width: 100%;
+  padding: 12px 11px;
+}
+.config .row {
+  margin-top: 17px;
+  gap: 15px;
+}
+#feedback {
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 550;
+}
+#feedback.bad {
+  color: #9b3718;
+}
+.action,
+.done,
+.deploy {
+  border: 1px solid var(--green);
+  font-size: 14px;
+  background: var(--green);
+  color: white;
+  font-weight: 650;
+  border-radius: 8px;
+  padding: 10px 16px;
+  line-height: 1.45;
+}
+.action {
+  white-space: nowrap;
+}
+.done {
+  margin: 22px 0 0 auto;
+}
+.done[aria-pressed='true'] {
+  background: #e3f7ee;
+  color: var(--green);
+}
+.deploy {
+  display: inline-flex;
+  background: var(--navy);
+  border-color: var(--navy);
+  text-decoration: none;
+  vertical-align: middle;
+  gap: 8px;
+  margin: 0 3px 3px 0;
+}
+.action:hover,
+.done:hover,
+.deploy:hover {
+  background: #054f43;
+  color: white;
+}
+.table {
+  border: 1px solid var(--line);
+  overflow: hidden;
+  border-radius: 12px;
+  margin: 19px 0;
+}
+table {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.55;
+}
+th,
+td {
+  padding: 12px 15px;
+}
+th {
+  background: #f2f6f7;
+  font-weight: 650;
+  color: #465f6c;
+}
+td {
+  border-top: 1px solid var(--line);
+}
+td:first-child {
+  font-weight: 610;
+}
+td code {
+  font-size: 13px;
+  background: none;
+  padding: 0;
+}
+.box {
+  background: #0b2030;
+  color: #ecf5fb;
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 18px 0;
+}
+.boxhead {
+  padding: 7px 12px 7px 18px;
+  justify-content: space-between;
+  background: #132f41;
+  color: #bce8dc;
+  font: 13px var(--mono);
+}
+.boxhead .row {
+  gap: 9px;
+}
+.copy {
+  color: #eff8fc;
+  font: 600 13px system-ui;
+  padding: 6px 10px;
+  border: 1px solid #56717d;
+  border-radius: 6px;
+  gap: 7px;
+}
+.copy:hover {
+  background: #215064;
+}
+pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+  padding: 17px 19px 20px;
+  font: 14px/1.65 var(--mono);
+}
+pre code {
+  background: none;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+}
+.check {
+  border-left: 3px solid #149273;
+  padding: 9px 16px;
+  font-size: 15px;
+  background: #effaf6;
+  color: #164b41;
+}
+.check code {
+  background: #dfefe9;
+}
+.qrs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.qr {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  text-align: center;
+}
+.qr svg {
+  width: min(100%, 235px);
+  margin: 8px auto 0;
+  background: white;
+}
+.qr a {
+  font: 13px var(--mono);
+  display: block;
+  overflow-wrap: anywhere;
+}
+.qr p {
+  min-height: 42px;
+}
+#final {
+  padding: 20px;
+  background: var(--mint);
+  border-radius: 12px;
+  color: var(--green);
+  font-weight: 650;
+}
+@media (max-width: 1120px) {
+  .layout {
+    grid-template-columns: 212px minmax(0, 1fr);
+    gap: 28px;
+  }
+  aside {
+    padding-right: 10px;
+  }
+  nav a {
+    font-size: 13px;
+    padding: 9px 6px;
+    gap: 9px;
+  }
+  .hero p {
+    font-size: 15px;
+  }
+  h1 {
+    font-size: 34px;
+  }
+}
+@media (max-width: 920px) {
+  .layout {
+    display: block;
+  }
+  .shell {
+    width: min(92%, 840px);
+  }
+  .bar {
+    gap: 14px;
+  }
+  .bar .menu {
+    display: flex;
+  }
+  .bar .caption {
+    display: none;
+  }
+  aside {
+    display: none;
+    position: fixed;
+    padding: 20px;
+    z-index: 4;
+    left: 0;
+    top: var(--top);
+    width: min(350px, 96%);
+    box-shadow: 20px 20px 100px #08212c38;
+  }
+  aside.open {
+    display: block;
+  }
+  main {
+    padding-top: 22px;
+  }
+}
+@media (max-width: 700px) {
+  :root {
+    --top: 60px;
+  }
+  .brand {
+    font-size: 18px;
+  }
+  .brand svg {
+    width: 30px;
+    height: 30px;
+  }
+  .bar {
+    gap: 11px;
+  }
+  .bar .extra {
+    display: none;
+  }
+  .hero {
+    padding: 25px;
+  }
+  .hero p {
+    width: 100%;
+    font-size: 15px;
+  }
+  .hero .scene {
+    position: static;
+    width: 88%;
+    max-width: 320px;
+    transform: none;
+    margin: 12px auto -9px;
+  }
+  .eyebrow {
+    font-size: 10px;
+    gap: 8px;
+  }
+  .fields,
+  .qrs {
+    grid-template-columns: 1fr;
+  }
+  .config .row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .config,
+  .prereq {
+    padding: 15px;
+  }
+  section {
+    padding: 28px 0;
+  }
+  body {
+    font-size: 15px;
+  }
+  pre {
+    font-size: 13px;
+    padding: 14px;
+  }
+  h1 {
+    font-size: clamp(29px, 7vw, 36px);
+  }
+  h2 {
+    font-size: 22px;
+    gap: 10px;
+  }
+  th,
+  td {
+    padding: 10px 8px;
+    font-size: 13px;
+  }
+  td code {
+    font-size: 12px;
+  }
+  #etapa-1 table,
+  #etapa-1 tbody,
+  #etapa-1 tr,
+  #etapa-1 td {
+    display: block;
+  }
+  #etapa-1 thead {
+    display: none;
+  }
+  #etapa-1 td {
+    border: 0;
+    padding: 4px 12px;
+  }
+  #etapa-1 tr {
+    padding: 10px 0;
+  }
+  #etapa-1 tr + tr {
+    border-top: 1px solid var(--line);
+  }
+  #etapa-1 td[data-label]::before {
+    content: attr(data-label) ' ';
+    font-size: 11px;
+    font-weight: 600;
+    display: block;
+    color: var(--muted);
+  }
+  .qr p {
+    min-height: 0;
+  }
+}
+@media print {
+  :root {
+    --top: 0px;
+  }
+  body {
+    font-size: 10pt;
+    color: black;
+  }
+  header,
+  aside,
+  .done,
+  .copy,
+  .config,
+  .skip,
+  #final {
+    display: none !important;
+  }
+  .layout {
+    display: block;
+    width: 100%;
+  }
+  .hero {
+    background: white;
+    padding: 0;
+  }
+  .hero .scene {
+    display: none;
+  }
+  .hero h1,
+  .hero span,
+  .hero p,
+  .eyebrow {
+    color: black;
+    width: 100%;
+    max-width: none;
+  }
+  main,
+  section {
+    padding: 12px 0;
+  }
+  h2 {
+    break-after: avoid;
+    font-size: 17pt;
+  }
+  .box,
+  .check,
+  .qrs,
+  tr {
+    break-inside: avoid;
+  }
+  .box,
+  .boxhead,
+  .deploy,
+  .box code {
+    background: white;
+    color: black;
+  }
+  .box {
+    border: 1px solid #999;
+  }
+  pre {
+    font-size: 8pt;
+  }
+  p {
+    margin: 9px 0;
+  }
+  .deploy::after {
+    content: attr(href);
+    display: block;
+    font-weight: 400;
+    font-size: 8pt;
+  }
+  .deploy {
+    display: block;
+    padding: 5px;
+  }
+}
+</style>
+</head>
+<body>
+<a href="#conteudo" class="skip">Ir ao conteúdo</a>
+<header>
+<div class="shell bar">
+<div class="brand"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="0" y="0" width="24" height="24" rx="6" fill="#0b2839" stroke="none"/><path d="m5.5 7.5 4.5 4.5-4.5 4.5M12 16.5h6" stroke="#66efc6" stroke-width="2"/></svg>Private <span>CLI</span></div>
+<span class="caption">Guia de configuração</span><span class="space"></span>
+<button type="button" id="print" aria-label="Imprimir guia"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3"/><path d="M6 14h12v7H6zm11-2h1"/></svg><span class="extra">Imprimir</span></button>
+<a href="https://github.com/Malnati/private-cli" aria-label="Private CLI no GitHub" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h13v18H6a2 2 0 0 1 0-4h13M4 19V5a2 2 0 0 1 2-2zm5 0v8l3-2 3 2V3"/></svg><span class="extra">GitHub</span></a>
+<button type="button" class="menu" aria-label="Etapas" aria-expanded="false" aria-controls="etapas"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span id="mobile-step" aria-hidden="true">1/11</span></button>
+</div>
+</header>
+<div class="shell layout">
+<aside id="etapas" aria-label="Progresso do guia">
+<div class="progress-label">Seu progresso <span id="count" aria-live="polite">0 / 11</span></div>
+<progress max="11" value="0" aria-label="Etapas concluídas"></progress>
+<nav aria-label="Etapas do guia">
+<a href="#etapa-1"><span class="n">01</span><span class="title">Endereços</span></a>
+<a href="#etapa-2"><span class="n">02</span><span class="title">Ubuntu e credenciais</span></a>
+<a href="#etapa-3"><span class="n">03</span><span class="title">API na Cloudflare</span></a>
+<a href="#etapa-4"><span class="n">04</span><span class="title">PWA na Cloudflare</span></a>
+<a href="#etapa-5"><span class="n">05</span><span class="title">Conexão READER</span></a>
+<a href="#etapa-6"><span class="n">06</span><span class="title">Credenciais no Bash</span></a>
+<a href="#etapa-7"><span class="n">07</span><span class="title">Perfil e tópico</span></a>
+<a href="#etapa-8"><span class="n">08</span><span class="title">PWA no iPhone</span></a>
+<a href="#etapa-9"><span class="n">09</span><span class="title">Pareamento</span></a>
+<a href="#etapa-10"><span class="n">10</span><span class="title">Primeira mensagem</span></a>
+<a href="#etapa-11"><span class="n">11</span><span class="title">Nova sessão SSH</span></a>
+</nav>
+<button type="button" class="reset">Reiniciar guia</button>
+</aside>
+<main id="conteudo">
+<div class="hero">
+<div class="eyebrow">Ubuntu<i></i>GitHub<i></i>Cloudflare</div>
+<h1>Do terminal <span>ao PWA</span></h1>
+<p>Configure os dois Workers, vincule o iPhone e leia a primeira mensagem enviada do Ubuntu com o Private CLI.</p>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410 236" class="scene" role="img" aria-label="Uma mensagem sai do terminal, passa pela nuvem e chega ao celular.">
+<defs>
+ <linearGradient id="phone" x2=".85" y2="1"><stop stop-color="#29858b"/><stop offset="1" stop-color="#0b3244"/></linearGradient>
+ <linearGradient id="frame" x2=".65" y2=".9"><stop stop-color="#a3f7e0"/><stop offset="1" stop-color="#288687"/></linearGradient>
+ <linearGradient id="cloud" x2=".4" y2="1"><stop stop-color="#fbc798"/><stop offset="1" stop-color="#ff8842"/></linearGradient>
+ <pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".95" fill="#66e3de" opacity=".32"/></pattern>
+</defs>
+<path fill="url(#dots)" d="M21 0H410V236H21z"/>
+<g fill="none" stroke="#5be7c3" stroke-width="2" stroke-dasharray="4 6" stroke-linecap="round">
+ <path d="M84 130V72Q84 54 102 54H190M221 55H307Q326 55 326 74V95"/>
+ <path opacity=".55" d="M110 183H213Q228 183 228 168V149Q228 134 246 134H320"/>
+</g>
+<g fill="#62f0cb"><circle cx="123" cy="54" r="4"/><circle cx="263" cy="55" r="4"/><path d="m174 124 5 11 10 4-10 4-5 11-4-11-10-4 10-4zm187-101 3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></g>
+<g transform="translate(161 22)">
+<path fill="#9e542d" d="M17 63C-10 63-11 26 14 24 23-4 65-6 70 24 96 19 105 61 78 63Z"/>
+<path fill="url(#cloud)" stroke="#ffcb9e" stroke-width="1.6" d="M17 57C-10 57-11 21 14 20 23-9 65-10 70 18 96 15 105 56 78 57Z"/>
+<path d="M32 35h27m-8-8 8 8-8 8" fill="none" stroke="#773b1e" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+</g>
+<g transform="translate(15 95) rotate(-6 76 50)">
+<rect width="149" height="103" rx="12" fill="#071623" transform="translate(-2 7)" stroke="#388285" stroke-width="2"/>
+<rect width="149" height="103" rx="12" fill="#0c2436" stroke="url(#frame)" stroke-width="2.8"/>
+<path d="M1 25h147" stroke="#427083"/>
+<circle cx="14" cy="13" r="3" fill="#fb8b67"/><circle cx="25" cy="13" r="3" fill="#ffd497"/><circle cx="36" cy="13" r="3" fill="#6ef2c7"/>
+<path d="m17 43 8 6-8 6m14 0h11" fill="none" stroke="#5ff2c4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M53 50h40m8 0h25M18 72h52m9 0h24" stroke="#b2dada" stroke-width="4" stroke-linecap="round"/>
+<path d="M18 86h26" stroke="#54d9ba" stroke-width="4" stroke-linecap="round"/>
+</g>
+<g transform="translate(268 60) rotate(9 49 75)">
+<rect x="5" y="4" width="93" height="154" rx="17" fill="#0d5160" stroke="#347883" stroke-width="2"/>
+<rect width="93" height="154" rx="17" fill="#061a2b" stroke="url(#frame)" stroke-width="3"/>
+<rect x="6" y="6" width="81" height="142" rx="12" fill="url(#phone)"/>
+<rect x="33" y="10" width="27" height="6" rx="3" fill="#0b2231"/>
+<rect x="30" y="140" width="33" height="3" rx="2" fill="#a0cbd1"/>
+<circle cx="46" cy="51" r="24" fill="#77f1ce"/>
+<path d="M34 57q4-5 4-11a8 8 0 0 1 16 0q0 6 4 11zM43 60q3 7 6 0" fill="#133449" stroke="#133449" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="58" cy="35" r="6.5" stroke="#0e4f59" stroke-width="2" fill="#ff9855"/>
+<rect x="-16" y="83" width="112" height="39" rx="9" fill="#e2fbf5"/>
+<circle cx="3" cy="102" r="10" fill="#0e796b"/>
+<path d="m-1 102 3 3 6-6" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M23 98h54m-54 9h34" stroke="#517681" stroke-width="4" stroke-linecap="round"/>
+</g></svg>
+</div>
+<div class="prereq"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg><p><strong>Antes de começar</strong> — Use uma instalação nova, com o usuário dedicado <code>topic</code> já criado no Ubuntu, Bash interativo via SSH, Git, Node.js 22.19 ou superior com npm e <a href="https://github.com/Malnati/private-cli/blob/main/README.md#instalação-no-ubuntu">Private CLI instalado pelo APT</a>. Tenha uma conta GitHub conectada à Cloudflare, uma zona DNS ativa nessa conta e um iPhone com bloqueio de tela e iOS 16.4 ou superior.</p></div>
+<noscript><p>Ative o JavaScript para personalizar os exemplos. Troque demo.example.com pelo seu domínio em todos os comandos.</p></noscript>
+<section id="etapa-1" aria-labelledby="titulo-1">
+<h2 id="titulo-1" tabindex="-1"><span class="step">01</span>Definir os endereços</h2>
+<p>Na Cloudflare, confira se a zona do domínio está ativa e abra <strong>Workers &amp; Pages</strong> na mesma conta. Use nomes livres para os dois Workers e reserve dois subdomínios na mesma zona. O domínio do PWA também identifica a chave de acesso do aparelho. Escolha o endereço definitivo antes do pareamento.</p>
+<form id="config" class="config" autocomplete="off">
+<h3>Dados da instalação</h3>
+<p>Informe o domínio sem https:// e use apenas dados públicos. Os valores e o progresso ficam neste navegador.</p>
+<div class="fields">
+<label>Projeto<input id="project" value="demo" required maxlength="31" spellcheck="false" autocapitalize="off"></label>
+<label>Domínio base<input id="domain" value="demo.example.com" required maxlength="241" spellcheck="false" autocapitalize="off"></label>
+<label>ID do publicador<input id="publisher" value="ubuntu-topic" required maxlength="64" spellcheck="false" autocapitalize="off"></label>
+</div>
+<div class="row"><button class="action" type="submit">Aplicar ao guia</button><span id="feedback" role="status"></span></div>
+</form>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th scope="col">Componente</th>
+<th scope="col">Worker e repositório</th>
+<th scope="col">Origem HTTPS</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-label="Componente">Private Topic · API</td>
+<td data-label="Worker e repositório"><code>demo-private-topic</code></td>
+<td data-label="Origem HTTPS"><code>https://topic-topic.demo.example.com</code></td>
+</tr>
+<tr class="even">
+<td data-label="Componente">Private Subscriber · PWA</td>
+<td data-label="Worker e repositório"><code>demo-private-subscriber</code></td>
+<td data-label="Origem HTTPS"><code>https://topic-pwa.demo.example.com</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>O usuário do Ubuntu e o tópico se chamam <code>topic</code>. O perfil <code>demo</code> mantém o perfil <code>default</code> intacto.</p>
+<button class="done" type="button" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12 5 5 10-11"/></svg><span>Concluir e avançar</span></button>
+</section>
+<section id="etapa-2" aria-labelledby="titulo-2">
+<h2 id="titulo-2" tabindex="-1"><span class="step">02</span>Preparar o Ubuntu</h2>
+<p>Entre no servidor Ubuntu por SSH como <code>topic</code>. Confira as versões e o perfil inicial <code>default</code>. Este fluxo foi validado com Node.js 22.24.0 e Private CLI 0.1.1.</p>
+<div class="box"><div class="boxhead"><div class="row"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6m9 0h7"/></svg>Ubuntu · Bash</div><button type="button" class="copy" disabled><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copiar</span></button></div><pre><code>git --version
+node --version
+npm --version
+private --version
+private --help
+private-send --help
+private provider list</code></pre></div>
+<p>Instale o suporte a QR Code com uma conta que tenha acesso a <code>sudo</code>. Execute os demais comandos como <code>topic</code>.</p>
+<div class="box"><div class="boxhead"><div class="row"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6m9 0h7"/></svg>Ubuntu · Bash</div><button type="button" class="copy" disabled><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copiar</span></button></div><pre><code>sudo apt update
+sudo apt install -y python3-qrcode</code></pre></div>
+<p>Gere uma única vez os dois tokens independentes e o par de chaves VAPID para Web Push. O comando cria <code>~/.env</code> com acesso restrito ao usuário e recusa sobrescrever um arquivo existente.</p>
+<div class="box"><div class="boxhead"><div class="row"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6m9 0h7"/></svg>Ubuntu · Bash</div><button type="button" class="copy" disabled><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copiar</span></button></div><pre><code>node --input-type=commonjs &lt;&lt;&#39;NODE&#39;
+const { randomBytes, generateKeyPairSync } = require(&#39;node:crypto&#39;)
+const { writeFileSync } = require(&#39;node:fs&#39;)
+const token = () =&gt; randomBytes(32).toString(&#39;hex&#39;)
+const { privateKey } = generateKeyPairSync(&#39;ec&#39;, { namedCurve: &#39;prime256v1&#39; })
+const { x, y, d } = privateKey.export({ format: &#39;jwk&#39; })
+const publicKey = Buffer.concat([
+  Buffer.of(4), Buffer.from(x, &#39;base64url&#39;), Buffer.from(y, &#39;base64url&#39;)
+]).toString(&#39;base64url&#39;)
+const publishers = [{ id: &#39;ubuntu-topic&#39;, token: token() }]
+const lines = [
+  &#39;ADMIN_TOKEN=&#39; + token(),
+  &#39;PUBLISHERS=&#39; + JSON.stringify(publishers),
+  &#39;VAPID_KEYS=&#39; + JSON.stringify({ publicKey, privateKey: d })
+]
+writeFileSync(process.env.HOME + &#39;/.env&#39;, lines.join(&#39;\n&#39;) + &#39;\n&#39;,
+  { flag: &#39;wx&#39;, mode: 0o600 })
+NODE</code></pre></div>
+<p>Após a criação, restrinja e confira as permissões do arquivo.</p>
+<div class="box"><div class="boxhead"><div class="row"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6m9 0h7"/></svg>Ubuntu · Bash</div><button type="button" class="copy" disabled><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copiar</span></button></div><pre><code>chmod 600 ~/.env
+stat -c &#39;%a %U %n&#39; ~/.env</code></pre></div>
+<p class="check"><strong>Confira</strong> — O resultado deve ser <code>600 topic /home/topic/.env</code>. Guarde esse arquivo fora do Git. Nunca compartilhe os valores em capturas de tela ou conversas.</p>
+<button class="done" type="button" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12 5 5 10-11"/></svg><span>Concluir e avançar</span></button>
+</section>
+<section id="etapa-3" aria-labelledby="titulo-3">
+<h2 id="titulo-3" tabindex="-1"><span class="step">03</span>Publicar a API</h2>
+<p>Abra <a class="deploy" target="_blank" rel="noopener noreferrer" href="https://deploy.workers.cloudflare.com/?url=https://github.com/Malnati/private-topic">Deploy to Cloudflare · Private Topic <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>. Selecione a conta que administra o domínio e, em <strong>Git account</strong>, a conta GitHub que receberá a cópia do projeto.</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th scope="col">Campo</th>
+<th scope="col">Preenchimento</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Project name</td>
+<td><code>demo-private-topic</code></td>
+</tr>
+<tr class="even">
+<td>Create private Git repository</td>
+<td>Ativado</td>
+</tr>
+<tr class="odd">
+<td>READER_ORIGIN</td>
+<td><code>https://topic-pwa.demo.example.com</code> sem barra final</td>
+</tr>
+<tr class="even">
+<td>VAPID_SUBJECT</td>
+<td><code>mailto:</code> seguido do e-mail público de contato da sua equipe</td>
+</tr>
+<tr class="odd">
+<td>ADMIN_TOKEN</td>
+<td>Valor de <code>ADMIN_TOKEN</code></td>
+</tr>
+<tr class="even">
+<td>PUBLISHERS</td>
+<td>Lista JSON completa de <code>PUBLISHERS</code>, incluindo os colchetes</td>
+</tr>
+<tr class="odd">
+<td>VAPID_KEYS</td>
+<td>Objeto JSON completo de <code>VAPID_KEYS</code>, incluindo as chaves</td>
+</tr>
+</tbody>
+</table></div>
+<p>Em um terminal privado, abra o arquivo para copiar os três valores. Em cada linha, copie somente o conteúdo depois do primeiro <code>=</code>. Preserve as aspas duplas internas. Feche com <strong>Ctrl+X</strong>.</p>
+<div class="box"><div class="boxhead"><div class="row"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6m9 0h7"/></svg>Ubuntu · Bash</div><button type="button" class="copy" disabled><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copiar</span></button></div><pre><code>nano -v ~/.env</code></pre></div>
+<p><strong>Ajustes dos dois formulários de deploy</strong></p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th scope="col">Campo</th>
+<th scope="col">Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Build command</td>
+<td>Vazio</td>
+</tr>
+<tr class="even">
+<td>Deploy command</td>
+<td><code>npm run deploy</code></td>
+</tr>
+<tr class="odd">
+<td>Preview command</td>
+<td>Padrão do formulário</td>
+</tr>
+<tr class="even">
+<td>Enable Preview builds</td>
+<td>Desativado</td>
+</tr>
+<tr class="odd">
+<td>Protect with Cloudflare Access</td>
+<td>Desativado</td>
+</tr>
+<tr class="even">
+<td>Advanced settings → Path</td>
+<td><code>/</code></td>
+</tr>
+<tr class="odd">
+<td>Advanced settings → API token</td>
+<td>Token de build gerenciado pela Cloudflare</td>
+</tr>
+<tr class="even">
+<td>Variable name e Variable value</td>
+<td>Vazios</td>
+</tr>
+</tbody>
+</table></div>
+<p>Clique em <strong>Deploy</strong> e aguarde o sucesso do build. No GitHub, confira <code>name</code>, <code>READER_ORIGIN</code> e o contato real de <code>VAPID_SUBJECT</code> em <code>demo-private-topic/wrangler.jsonc</code> na branch <code>main</code>. Cada commit nessa branch dispara um novo deploy.</p>
+<p>Na Cloudflare, confira os três secrets em <strong>Settings → Variables and Secrets</strong> e o Durable Object <code>MAILBOX</code> em <strong>Bindings</strong>.</p>
+<p>Em <strong>Workers &amp; Pages → demo-private-topic → Settings → Domains &amp; Routes → Add → Custom Domain</strong>, informe <code>topic-topic.demo.example.com</code> e clique em <strong>Add Custom Domain</strong>. A Cloudflare cria o registro DNS e emite o certificado para esse nome. Aguarde a ativação do HTTPS.</p>
+<p class="check"><strong>Confira</strong> — Ao abrir <code>https://topic-topic.demo.example.com</code>, a resposta esperada é HTTP 404 com <code>{"error":"Operação recusada."}</code>. A raiz da API recusa a leitura pública.</p>
+<button class="done" type="button" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12 5 5 10-11"/></svg><span>Concluir e avançar</span></button>
+</section>
+<section id="etapa-4" aria-labelledby="titulo-4">
+<h2 id="titulo-4" tabindex="-1"><span class="step">04</span>Publicar o PWA</h2>
+<p>Abra <a class="deploy" target="_blank" rel="noopener noreferrer" href="https://deploy.workers.cloudflare.com/?url=https://github.com/Malnati/private-subscriber">Deploy to Cloudflare · Private Subscriber <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>. Use as mesmas contas e os ajustes de build do passo 03. Marque <strong>Create private Git repository</strong> para criar uma segunda cópia privada.</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th scope="col">Campo</th>
+<th scope="col">Preenchimento</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Project name</td>
+<td><code>demo-private-subscriber</code></td>
+</tr>
+<tr class="even">
+<td>TOPIC_ORIGIN</td>
+<td><code>https://topic-topic.demo.example.com</code> sem barra final</td>
+</tr>
+</tbody>
+</table></div>
+<p>Em <strong>Advanced settings → API token</strong>, selecione o token de build criado no passo 03. Clique em <strong>Deploy</strong> e aguarde o sucesso do build. Os três secrets ficam exclusivamente na API. No Worker <strong>demo-private-subscriber</strong>, abra <strong>Settings → Domains &amp; Routes → Add → Custom Domain</strong>. Adicione <code>topic-pwa.demo.example.com</code>.</p>
+<p class="check"><strong>Confira</strong> — Aguarde o HTTPS e abra <code>https://topic-pwa.demo.example.com</code>. A página de configuração pede a conexão com o Private Topic.</p>
+<button class="done" type="button" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12 5 5 10-11"/></svg><span>Concluir e avançar</span></button>
+</section>
+<section id="etapa-5" aria-labelledby="titulo-5">
+<h2 id="titulo-5" tabindex="-1"><span class="step">05</span>Conectar o READER</h2>
+<p>No GitHub, abra <strong>demo-private-subscriber → wrangler.jsonc → Edit</strong>. Substitua apenas a linha <code>"services": [],</code> pelo trecho abaixo, com a vírgula final. O campo <code>service</code> recebe o nome do Worker da API.</p>
+<div class="box"><div class="boxhead"><div class="row"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6m9 0h7"/></svg>wrangler.jsonc</div><button type="button" class="copy" disabled><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copiar</span></button></div><pre><code>&quot;services&quot;: [
+  {
+    &quot;binding&quot;: &quot;READER&quot;,
+    &quot;service&quot;: &quot;demo-private-topic&quot;,
+    &quot;entrypoint&quot;: &quot;Reader&quot;
+  }
+],</code></pre></div>
+<p>Confira se <code>vars.TOPIC_ORIGIN</code> contém <code>https://topic-topic.demo.example.com</code>. Clique em <strong>Commit changes</strong> na <code>main</code>. Aguarde o novo build terminar com sucesso na Cloudflare. O PWA agora consulta a API pela entrada privada <code>Reader</code>.</p>
+<div class="box"><div class="boxhead"><div class="row"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6m9 0h7"/></svg>Ubuntu · Bash</div><button type="button" class="copy" disabled><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copiar</span></button></div><pre><code>curl -fsSi https://topic-pwa.demo.example.com/reader.json</code></pre></div>
+<p class="check"><strong>Confira</strong> — Prossiga apenas com HTTP 200 e estes três valores.</p>
+<div class="table"><table>
+<thead>
+<tr class="header">
+<th scope="col">Campo</th>
+<th scope="col">Valor esperado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>X-Private-Topic-Server</td>
+<td><code>https://topic-topic.demo.example.com</code></td>
+</tr>
+<tr class="even">
+<td>origin</td>
+<td><code>https://topic-pwa.demo.example.com</code></td>
+</tr>
+<tr class="odd">
+<td>rpId</td>
+<td><code>topic-pwa.demo.example.com</code></td>
+</tr>
+</tbody>
+</table></div>
+<button class="done" type="button" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12 5 5 10-11"/></svg><span>Concluir e avançar</span></button>
+</section>
+<section id="etapa-6" aria-labelledby="titulo-6">
+<h2 id="titulo-6" tabindex="-1"><span class="step">06</span>Carregar as credenciais no Bash</h2>
+<p>No Ubuntu, adicione este bloco uma vez ao <code>~/.bashrc</code> de <code>topic</code>. Ele lê o arquivo como dados, seleciona o publicador pelo ID e exporta só os dois tokens do perfil. Os processos iniciados nessa sessão herdam essas credenciais. Mantenha o arquivo fora do Git.</p>
+<div class="box"><div class="boxhead"><div class="row"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6m9 0h7"/></svg>Ubuntu · Bash</div><button type="button" class="copy" disabled><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copiar</span></button></div><pre><code>grep -qxF &#39;# Private CLI · demo&#39; ~/.bashrc || cat &gt;&gt; ~/.bashrc &lt;&lt;&#39;BASH&#39;
+
+# Private CLI · demo
+if read -r DEMO_ADMIN_TOKEN DEMO_PUBLISHER_TOKEN &lt; &lt;(
+  node -e &#39;
+    try {
+      const env = require(&quot;node:util&quot;).parseEnv(require(&quot;node:fs&quot;).readFileSync(0, &quot;utf8&quot;))
+      const pub = JSON.parse(env.PUBLISHERS).find(p =&gt; p.id === &quot;ubuntu-topic&quot;)
+      const keys = [env.ADMIN_TOKEN, pub.token]
+      if (keys.every(k =&gt; /^[a-f0-9]{64}$/.test(k))) console.log(...keys)
+    } catch {}
+  &#39; &lt; &quot;$HOME/.env&quot;
+); then
+  export DEMO_ADMIN_TOKEN DEMO_PUBLISHER_TOKEN
+else
+  unset DEMO_ADMIN_TOKEN DEMO_PUBLISHER_TOKEN
+  echo &quot;Confira o Node.js e o arquivo ~/.env&quot; &gt;&amp;2
+fi
+BASH</code></pre></div>
+<p>Carregue a configuração nesta sessão. O segundo comando mostra apenas os tamanhos dos tokens.</p>
+<div class="box"><div class="boxhead"><div class="row"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6m9 0h7"/></svg>Ubuntu · Bash</div><button type="button" class="copy" disabled><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copiar</span></button></div><pre><code>bash -n ~/.bashrc &amp;&amp; source ~/.bashrc
+echo &quot;${#DEMO_ADMIN_TOKEN} ${#DEMO_PUBLISHER_TOKEN}&quot;</code></pre></div>
+<p class="check"><strong>Confira</strong> — O terminal deve mostrar <code>64 64</code>. O carregamento automático vale para as sessões SSH interativas do Bash que leem o <code>~/.bashrc</code>.</p>
+<button class="done" type="button" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12 5 5 10-11"/></svg><span>Concluir e avançar</span></button>
+</section>
+<section id="etapa-7" aria-labelledby="titulo-7">
+<h2 id="titulo-7" tabindex="-1"><span class="step">07</span>Cadastrar o perfil e o tópico</h2>
+<p>Confirme que os dois endereços pertencem à sua instalação. O CLI envia a credencial administrativa para a API durante o cadastro.</p>
+<div class="box"><div class="boxhead"><div class="row"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6m9 0h7"/></svg>Ubuntu · Bash</div><button type="button" class="copy" disabled><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copiar</span></button></div><pre><code>private provider add demo --name Demo \
+  --server https://topic-topic.demo.example.com \
+  --pwa https://topic-pwa.demo.example.com
+private provider list</code></pre></div>
+<p>Confira se a lista exibe <code>default</code> e <code>demo</code>. O novo perfil usa <code>DEMO_ADMIN_TOKEN</code> e <code>DEMO_PUBLISHER_TOKEN</code>.</p>
+<p>Com o perfil <code>demo</code> salvo, crie o tópico <code>topic</code>. A política permite reler cada mensagem durante 24 horas e autoriza apenas o publicador <code>ubuntu-topic</code>.</p>
+<div class="box"><div class="boxhead"><div class="row"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6m9 0h7"/></svg>Ubuntu · Bash</div><button type="button" class="copy" disabled><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copiar</span></button></div><pre><code>private --provider demo topic create topic \
+  --ttl 86400 --no-once --publishers ubuntu-topic
+private --provider demo topic list</code></pre></div>
+<p class="check"><strong>Confira</strong> — Na linha <code>topic</code>, procure <code>86400</code>, <code>once = não</code>, <code>enabled = sim</code> e <code>ubuntu-topic</code>. O tópico inicial <code>private</code> permanece sem publicador.</p>
+<button class="done" type="button" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12 5 5 10-11"/></svg><span>Concluir e avançar</span></button>
+</section>
+<section id="etapa-8" aria-labelledby="titulo-8">
+<h2 id="titulo-8" tabindex="-1"><span class="step">08</span>Instalar no iPhone</h2>
+<ol type="1">
+<li>No Safari, abra <code>https://topic-pwa.demo.example.com</code>. Toque em <strong>Compartilhar → Adicionar à Tela de Início</strong>. Dê ao app o nome <strong>Demo Topic</strong> e toque em <strong>Adicionar</strong>.</li>
+<li>Abra o PWA pelo ícone da tela de início. Permita a câmera e confirme a criação da chave de acesso com Face ID, Touch ID ou o código do aparelho.</li>
+<li>Entre em <strong>Providers</strong>. Exiba o QR Code público no Ubuntu e leia-o com a <strong>Câmera</strong> do próprio PWA.</li>
+</ol>
+<p id="example"><a href="#etapa-1">Aplique seu domínio no passo 01</a> para gerar os dois QR Codes públicos.</p>
+<div id="codes" class="qrs" hidden>
+<div class="qr" id="install">
+<h3>1. Abrir no Safari</h3><p>Leia com a câmera do iPhone para instalar o aplicativo.</p>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR Code do endereço público do PWA" shape-rendering="crispEdges"><path fill="#071b26"/></svg><a target="_blank" rel="noopener noreferrer"></a>
+</div>
+<div class="qr" id="provider">
+<h3>2. Configurar o servidor</h3><p>Leia o QR público com a câmera do PWA. Ele corresponde ao link do terminal.</p>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR Code público para selecionar a API no PWA" shape-rendering="crispEdges"><path fill="#071b26"/></svg><a target="_blank" rel="noopener noreferrer"></a>
+</div></div>
+<div class="box"><div class="boxhead"><div class="row"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6m9 0h7"/></svg>Ubuntu · Bash</div><button type="button" class="copy" disabled><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copiar</span></button></div><pre><code>private provider link demo --qr</code></pre></div>
+<p class="check"><strong>Confira</strong> — O aviso <strong>Servidor configurado</strong> deve mostrar <code>https://topic-topic.demo.example.com</code>. Deixe o campo <strong>Código do terminal</strong> à vista. O QR público identifica o servidor e pode ser lido novamente.</p>
+<button class="done" type="button" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12 5 5 10-11"/></svg><span>Concluir e avançar</span></button>
+</section>
+<section id="etapa-9" aria-labelledby="titulo-9">
+<h2 id="titulo-9" tabindex="-1"><span class="step">09</span>Parear e aprovar o aparelho</h2>
+<p>Leia as três ações antes de começar. Mantenha o PWA aberto e o terminal em uma sessão privada. O convite dá acesso ao pareamento. Nunca compartilhe o código ou a imagem do QR privado.</p>
+<p><strong>1. Convite · 60 segundos</strong> — Execute o comando, leia o novo QR pela câmera do PWA e toque em <strong>Vincular Provider</strong> dentro do prazo.</p>
+<div class="box"><div class="boxhead"><div class="row"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6m9 0h7"/></svg>Ubuntu · Bash</div><button type="button" class="copy" disabled><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copiar</span></button></div><pre><code>private --provider demo pwa register --qr</code></pre></div>
+<p><strong>2. Identificação</strong> — Liste os aparelhos depois de tocar em <strong>Vincular Provider</strong>. Localize a linha <strong>aguarda aprovação</strong> e compare os oito grupos de quatro caracteres com o identificador exibido no iPhone. Pare se houver qualquer diferença.</p>
+<div class="box"><div class="boxhead"><div class="row"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6m9 0h7"/></svg>Ubuntu · Bash</div><button type="button" class="copy" disabled><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copiar</span></button></div><pre><code>private --provider demo pwa list</code></pre></div>
+<p><strong>3. Aprovação · 5 minutos</strong> — Apenas após conferir os oito grupos, execute a linha abaixo. Quando solicitado, cole os 32 caracteres da coluna <code>id</code> sem espaços. Pressionar Enter aprova o aparelho. Use o ID do aparelho, que é diferente do código do convite.</p>
+<div class="box"><div class="boxhead"><div class="row"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6m9 0h7"/></svg>Ubuntu · Bash</div><button type="button" class="copy" disabled><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copiar</span></button></div><pre><code>read -rp &quot;ID do aparelho conferido: &quot; aparelho &amp;&amp; private --provider demo pwa approve &quot;$aparelho&quot; --confirm &quot;$aparelho&quot;</code></pre></div>
+<p>Aguarde <strong>Aparelho aprovado</strong> e confirme o estado.</p>
+<div class="box"><div class="boxhead"><div class="row"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6m9 0h7"/></svg>Ubuntu · Bash</div><button type="button" class="copy" disabled><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copiar</span></button></div><pre><code>private --provider demo pwa list</code></pre></div>
+<p class="check"><strong>Confira</strong> — O aparelho aparece como <code>ativo</code> e a caixa abre no PWA.</p>
+<button class="done" type="button" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12 5 5 10-11"/></svg><span>Concluir e avançar</span></button>
+</section>
+<section id="etapa-10" aria-labelledby="titulo-10">
+<h2 id="titulo-10" tabindex="-1"><span class="step">10</span>Enviar e ler a primeira mensagem</h2>
+<p>No PWA, toque em <strong>Topics</strong>, permita as notificações do iPhone e confira <strong>Avisos ativados neste aparelho</strong> na seção <strong>Avisos</strong>. Bloqueie a tela para testar a notificação.</p>
+<p>Na sessão atual do Ubuntu, envie uma mensagem para o tópico que você criou.</p>
+<div class="box"><div class="boxhead"><div class="row"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6m9 0h7"/></svg>Ubuntu · Bash</div><button type="button" class="copy" disabled><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copiar</span></button></div><pre><code>printf &#39;%s\n&#39; &#39;Primeira mensagem do Ubuntu!&#39; | private --provider demo send topic</code></pre></div>
+<p class="check"><strong>Confira</strong> — O CLI informa <strong>Mensagem aceita pelo provedor</strong> e um ID de entrega. No iPhone, o aviso <strong>Nova atividade</strong> oculta o texto da mensagem. Toque nele, autentique-se e abra a mensagem em <strong>Topics → topic</strong>.</p>
+<button class="done" type="button" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12 5 5 10-11"/></svg><span>Concluir e avançar</span></button>
+</section>
+<section id="etapa-11" aria-labelledby="titulo-11">
+<h2 id="titulo-11" tabindex="-1"><span class="step">11</span>Confirmar em uma nova sessão SSH</h2>
+<p>Mantenha a primeira sessão aberta. Entre novamente por SSH como <code>topic</code> em outra janela. Deixe o Bash carregar o perfil automaticamente.</p>
+<div class="box"><div class="boxhead"><div class="row"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6m9 0h7"/></svg>Ubuntu · Bash</div><button type="button" class="copy" disabled><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copiar</span></button></div><pre><code>echo &quot;${#DEMO_ADMIN_TOKEN} ${#DEMO_PUBLISHER_TOKEN}&quot;
+private --provider demo overview</code></pre></div>
+<p>Espere <code>64 64</code>. Em uma instalação nova, o resumo mostra dois tópicos, um publicador, um aparelho e zero pendências. Teste também o token de publicação nesta sessão.</p>
+<div class="box"><div class="boxhead"><div class="row"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6m9 0h7"/></svg>Ubuntu · Bash</div><button type="button" class="copy" disabled><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg><span aria-live="polite">Copiar</span></button></div><pre><code>printf &#39;%s\n&#39; &#39;Credenciais carregadas automaticamente via SSH!&#39; | private --provider demo send topic</code></pre></div>
+<p class="check"><strong>Concluído</strong> — Ao ler a segunda mensagem no PWA, você confirmou a autenticação automática, a publicação e a entrega na nova sessão SSH.</p>
+<button class="done" type="button" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12 5 5 10-11"/></svg><span>Concluir e avançar</span></button>
+</section>
+
+<p hidden id="final" role="status">Você concluiu as 11 etapas. A segunda mensagem confirma a entrega em uma nova sessão SSH.</p>
+</main>
+</div>
+<script>
+/*
+QR Code generator library (TypeScript), Project Nayuki
+https://www.nayuki.io/page/qr-code-generator-library
+Adaptado da distribuição qrcode.react (apenas o gerador de QR Codes).
+Copyright (c) Project Nayuki. MIT License.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+var qrcodegen;(w=>{const m=class l{constructor(t,o,e,s){if(this.version=t,this.errorCorrectionLevel=o,this.modules=[],this.isFunction=[],t<l.MIN_VERSION||t>l.MAX_VERSION)throw new RangeError("Version value out of range");if(s<-1||s>7)throw new RangeError("Mask value out of range");this.size=t*4+17;let r=[];for(let i=0;i<this.size;i++)r.push(!1);for(let i=0;i<this.size;i++)this.modules.push(r.slice()),this.isFunction.push(r.slice());this.drawFunctionPatterns();const a=this.addEccAndInterleave(e);if(this.drawCodewords(a),s==-1){let i=1e9;for(let u=0;u<8;u++){this.applyMask(u),this.drawFormatBits(u);const h=this.getPenaltyScore();h<i&&(s=u,i=h),this.applyMask(u)}}f(0<=s&&s<=7),this.mask=s,this.applyMask(s),this.drawFormatBits(s),this.isFunction=[]}static encodeText(t,o){const e=w.QrSegment.makeSegments(t);return l.encodeSegments(e,o)}static encodeBinary(t,o){const e=w.QrSegment.makeBytes(t);return l.encodeSegments([e],o)}static encodeSegments(t,o,e=1,s=40,r=-1,a=!0){if(!(l.MIN_VERSION<=e&&e<=s&&s<=l.MAX_VERSION)||r<-1||r>7)throw new RangeError("Invalid value");let i,u;for(i=e;;i++){const c=l.getNumDataCodewords(i,o)*8,E=N.getTotalBits(t,i);if(E<=c){u=E;break}if(i>=s)throw new RangeError("Data too long")}for(const c of[l.Ecc.MEDIUM,l.Ecc.QUARTILE,l.Ecc.HIGH])a&&u<=l.getNumDataCodewords(i,c)*8&&(o=c);let h=[];for(const c of t){n(c.mode.modeBits,4,h),n(c.numChars,c.mode.numCharCountBits(i),h);for(const E of c.getData())h.push(E)}f(h.length==u);const P=l.getNumDataCodewords(i,o)*8;f(h.length<=P),n(0,Math.min(4,P-h.length),h),n(0,(8-h.length%8)%8,h),f(h.length%8==0);for(let c=236;h.length<P;c^=253)n(c,8,h);let M=[];for(;M.length*8<h.length;)M.push(0);return h.forEach((c,E)=>M[E>>>3]|=c<<7-(E&7)),new l(i,o,M,r)}getModule(t,o){return 0<=t&&t<this.size&&0<=o&&o<this.size&&this.modules[o][t]}getModules(){return this.modules}drawFunctionPatterns(){for(let e=0;e<this.size;e++)this.setFunctionModule(6,e,e%2==0),this.setFunctionModule(e,6,e%2==0);this.drawFinderPattern(3,3),this.drawFinderPattern(this.size-4,3),this.drawFinderPattern(3,this.size-4);const t=this.getAlignmentPatternPositions(),o=t.length;for(let e=0;e<o;e++)for(let s=0;s<o;s++)e==0&&s==0||e==0&&s==o-1||e==o-1&&s==0||this.drawAlignmentPattern(t[e],t[s]);this.drawFormatBits(0),this.drawVersion()}drawFormatBits(t){const o=this.errorCorrectionLevel.formatBits<<3|t;let e=o;for(let r=0;r<10;r++)e=e<<1^(e>>>9)*1335;const s=(o<<10|e)^21522;f(s>>>15==0);for(let r=0;r<=5;r++)this.setFunctionModule(8,r,C(s,r));this.setFunctionModule(8,7,C(s,6)),this.setFunctionModule(8,8,C(s,7)),this.setFunctionModule(7,8,C(s,8));for(let r=9;r<15;r++)this.setFunctionModule(14-r,8,C(s,r));for(let r=0;r<8;r++)this.setFunctionModule(this.size-1-r,8,C(s,r));for(let r=8;r<15;r++)this.setFunctionModule(8,this.size-15+r,C(s,r));this.setFunctionModule(8,this.size-8,!0)}drawVersion(){if(this.version<7)return;let t=this.version;for(let e=0;e<12;e++)t=t<<1^(t>>>11)*7973;const o=this.version<<12|t;f(o>>>18==0);for(let e=0;e<18;e++){const s=C(o,e),r=this.size-11+e%3,a=Math.floor(e/3);this.setFunctionModule(r,a,s),this.setFunctionModule(a,r,s)}}drawFinderPattern(t,o){for(let e=-4;e<=4;e++)for(let s=-4;s<=4;s++){const r=Math.max(Math.abs(s),Math.abs(e)),a=t+s,i=o+e;0<=a&&a<this.size&&0<=i&&i<this.size&&this.setFunctionModule(a,i,r!=2&&r!=4)}}drawAlignmentPattern(t,o){for(let e=-2;e<=2;e++)for(let s=-2;s<=2;s++)this.setFunctionModule(t+s,o+e,Math.max(Math.abs(s),Math.abs(e))!=1)}setFunctionModule(t,o,e){this.modules[o][t]=e,this.isFunction[o][t]=!0}addEccAndInterleave(t){const o=this.version,e=this.errorCorrectionLevel;if(t.length!=l.getNumDataCodewords(o,e))throw new RangeError("Invalid argument");const s=l.NUM_ERROR_CORRECTION_BLOCKS[e.ordinal][o],r=l.ECC_CODEWORDS_PER_BLOCK[e.ordinal][o],a=Math.floor(l.getNumRawDataModules(o)/8),i=s-a%s,u=Math.floor(a/s);let h=[];const P=l.reedSolomonComputeDivisor(r);for(let c=0,E=0;c<s;c++){let R=t.slice(E,E+u-r+(c<i?0:1));E+=R.length;const I=l.reedSolomonComputeRemainder(R,P);c<i&&R.push(0),h.push(R.concat(I))}let M=[];for(let c=0;c<h[0].length;c++)h.forEach((E,R)=>{(c!=u-r||R>=i)&&M.push(E[c])});return f(M.length==a),M}drawCodewords(t){if(t.length!=Math.floor(l.getNumRawDataModules(this.version)/8))throw new RangeError("Invalid argument");let o=0;for(let e=this.size-1;e>=1;e-=2){e==6&&(e=5);for(let s=0;s<this.size;s++)for(let r=0;r<2;r++){const a=e-r,u=(e+1&2)==0?this.size-1-s:s;!this.isFunction[u][a]&&o<t.length*8&&(this.modules[u][a]=C(t[o>>>3],7-(o&7)),o++)}}f(o==t.length*8)}applyMask(t){if(t<0||t>7)throw new RangeError("Mask value out of range");for(let o=0;o<this.size;o++)for(let e=0;e<this.size;e++){let s;switch(t){case 0:s=(e+o)%2==0;break;case 1:s=o%2==0;break;case 2:s=e%3==0;break;case 3:s=(e+o)%3==0;break;case 4:s=(Math.floor(e/3)+Math.floor(o/2))%2==0;break;case 5:s=e*o%2+e*o%3==0;break;case 6:s=(e*o%2+e*o%3)%2==0;break;case 7:s=((e+o)%2+e*o%3)%2==0;break;default:throw new Error("Unreachable")}!this.isFunction[o][e]&&s&&(this.modules[o][e]=!this.modules[o][e])}}getPenaltyScore(){let t=0;for(let r=0;r<this.size;r++){let a=!1,i=0,u=[0,0,0,0,0,0,0];for(let h=0;h<this.size;h++)this.modules[r][h]==a?(i++,i==5?t+=l.PENALTY_N1:i>5&&t++):(this.finderPenaltyAddHistory(i,u),a||(t+=this.finderPenaltyCountPatterns(u)*l.PENALTY_N3),a=this.modules[r][h],i=1);t+=this.finderPenaltyTerminateAndCount(a,i,u)*l.PENALTY_N3}for(let r=0;r<this.size;r++){let a=!1,i=0,u=[0,0,0,0,0,0,0];for(let h=0;h<this.size;h++)this.modules[h][r]==a?(i++,i==5?t+=l.PENALTY_N1:i>5&&t++):(this.finderPenaltyAddHistory(i,u),a||(t+=this.finderPenaltyCountPatterns(u)*l.PENALTY_N3),a=this.modules[h][r],i=1);t+=this.finderPenaltyTerminateAndCount(a,i,u)*l.PENALTY_N3}for(let r=0;r<this.size-1;r++)for(let a=0;a<this.size-1;a++){const i=this.modules[r][a];i==this.modules[r][a+1]&&i==this.modules[r+1][a]&&i==this.modules[r+1][a+1]&&(t+=l.PENALTY_N2)}let o=0;for(const r of this.modules)o=r.reduce((a,i)=>a+(i?1:0),o);const e=this.size*this.size,s=Math.ceil(Math.abs(o*20-e*10)/e)-1;return f(0<=s&&s<=9),t+=s*l.PENALTY_N4,f(0<=t&&t<=2568888),t}getAlignmentPatternPositions(){if(this.version==1)return[];{const t=Math.floor(this.version/7)+2,o=this.version==32?26:Math.ceil((this.version*4+4)/(t*2-2))*2;let e=[6];for(let s=this.size-7;e.length<t;s-=o)e.splice(1,0,s);return e}}static getNumRawDataModules(t){if(t<l.MIN_VERSION||t>l.MAX_VERSION)throw new RangeError("Version number out of range");let o=(16*t+128)*t+64;if(t>=2){const e=Math.floor(t/7)+2;o-=(25*e-10)*e-55,t>=7&&(o-=36)}return f(208<=o&&o<=29648),o}static getNumDataCodewords(t,o){return Math.floor(l.getNumRawDataModules(t)/8)-l.ECC_CODEWORDS_PER_BLOCK[o.ordinal][t]*l.NUM_ERROR_CORRECTION_BLOCKS[o.ordinal][t]}static reedSolomonComputeDivisor(t){if(t<1||t>255)throw new RangeError("Degree out of range");let o=[];for(let s=0;s<t-1;s++)o.push(0);o.push(1);let e=1;for(let s=0;s<t;s++){for(let r=0;r<o.length;r++)o[r]=l.reedSolomonMultiply(o[r],e),r+1<o.length&&(o[r]^=o[r+1]);e=l.reedSolomonMultiply(e,2)}return o}static reedSolomonComputeRemainder(t,o){let e=o.map(s=>0);for(const s of t){const r=s^e.shift();e.push(0),o.forEach((a,i)=>e[i]^=l.reedSolomonMultiply(a,r))}return e}static reedSolomonMultiply(t,o){if(t>>>8||o>>>8)throw new RangeError("Byte out of range");let e=0;for(let s=7;s>=0;s--)e=e<<1^(e>>>7)*285,e^=(o>>>s&1)*t;return f(e>>>8==0),e}finderPenaltyCountPatterns(t){const o=t[1];f(o<=this.size*3);const e=o>0&&t[2]==o&&t[3]==o*3&&t[4]==o&&t[5]==o;return(e&&t[0]>=o*4&&t[6]>=o?1:0)+(e&&t[6]>=o*4&&t[0]>=o?1:0)}finderPenaltyTerminateAndCount(t,o,e){return t&&(this.finderPenaltyAddHistory(o,e),o=0),o+=this.size,this.finderPenaltyAddHistory(o,e),this.finderPenaltyCountPatterns(e)}finderPenaltyAddHistory(t,o){o[0]==0&&(t+=this.size),o.pop(),o.unshift(t)}};m.MIN_VERSION=1,m.MAX_VERSION=40,m.PENALTY_N1=3,m.PENALTY_N2=3,m.PENALTY_N3=40,m.PENALTY_N4=10,m.ECC_CODEWORDS_PER_BLOCK=[[-1,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],[-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28],[-1,13,22,18,26,18,24,18,22,20,24,28,26,24,20,30,24,28,28,26,30,28,30,30,30,30,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],[-1,17,28,22,16,22,28,26,26,24,28,24,28,22,24,24,30,28,28,26,28,30,24,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30]],m.NUM_ERROR_CORRECTION_BLOCKS=[[-1,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25],[-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49],[-1,1,1,2,2,4,4,6,6,8,8,8,10,12,16,12,17,16,18,21,20,23,23,25,27,29,34,34,35,38,40,43,45,48,51,53,56,59,62,65,68],[-1,1,1,2,4,4,4,5,6,8,8,11,11,16,16,18,16,19,21,25,25,25,34,30,32,35,37,40,42,45,48,51,54,57,60,63,66,70,74,77,81]];let p=m;w.QrCode=m;function n(A,t,o){if(t<0||t>31||A>>>t)throw new RangeError("Value out of range");for(let e=t-1;e>=0;e--)o.push(A>>>e&1)}function C(A,t){return(A>>>t&1)!=0}function f(A){if(!A)throw new Error("Assertion error")}const g=class d{constructor(t,o,e){if(this.mode=t,this.numChars=o,this.bitData=e,o<0)throw new RangeError("Invalid argument");this.bitData=e.slice()}static makeBytes(t){let o=[];for(const e of t)n(e,8,o);return new d(d.Mode.BYTE,t.length,o)}static makeNumeric(t){if(!d.isNumeric(t))throw new RangeError("String contains non-numeric characters");let o=[];for(let e=0;e<t.length;){const s=Math.min(t.length-e,3);n(parseInt(t.substring(e,e+s),10),s*3+1,o),e+=s}return new d(d.Mode.NUMERIC,t.length,o)}static makeAlphanumeric(t){if(!d.isAlphanumeric(t))throw new RangeError("String contains unencodable characters in alphanumeric mode");let o=[],e;for(e=0;e+2<=t.length;e+=2){let s=d.ALPHANUMERIC_CHARSET.indexOf(t.charAt(e))*45;s+=d.ALPHANUMERIC_CHARSET.indexOf(t.charAt(e+1)),n(s,11,o)}return e<t.length&&n(d.ALPHANUMERIC_CHARSET.indexOf(t.charAt(e)),6,o),new d(d.Mode.ALPHANUMERIC,t.length,o)}static makeSegments(t){return t==""?[]:d.isNumeric(t)?[d.makeNumeric(t)]:d.isAlphanumeric(t)?[d.makeAlphanumeric(t)]:[d.makeBytes(d.toUtf8ByteArray(t))]}static makeEci(t){let o=[];if(t<0)throw new RangeError("ECI assignment value out of range");if(t<128)n(t,8,o);else if(t<16384)n(2,2,o),n(t,14,o);else if(t<1e6)n(6,3,o),n(t,21,o);else throw new RangeError("ECI assignment value out of range");return new d(d.Mode.ECI,0,o)}static isNumeric(t){return d.NUMERIC_REGEX.test(t)}static isAlphanumeric(t){return d.ALPHANUMERIC_REGEX.test(t)}getData(){return this.bitData.slice()}static getTotalBits(t,o){let e=0;for(const s of t){const r=s.mode.numCharCountBits(o);if(s.numChars>=1<<r)return 1/0;e+=4+r+s.bitData.length}return e}static toUtf8ByteArray(t){t=encodeURI(t);let o=[];for(let e=0;e<t.length;e++)t.charAt(e)!="%"?o.push(t.charCodeAt(e)):(o.push(parseInt(t.substring(e+1,e+3),16)),e+=2);return o}};g.NUMERIC_REGEX=/^[0-9]*$/,g.ALPHANUMERIC_REGEX=/^[A-Z0-9 $%*+.\/:-]*$/,g.ALPHANUMERIC_CHARSET="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:";let N=g;w.QrSegment=g})(qrcodegen||(qrcodegen={})),(w=>{let m;(p=>{const n=class{constructor(g,N){this.ordinal=g,this.formatBits=N}};n.LOW=new n(0,1),n.MEDIUM=new n(1,0),n.QUARTILE=new n(2,3),n.HIGH=new n(3,2);let C=n;p.Ecc=n})(m=w.QrCode||(w.QrCode={}))})(qrcodegen||(qrcodegen={})),(w=>{let m;(p=>{const n=class{constructor(g,N){this.modeBits=g,this.numBitsCharCount=N}numCharCountBits(g){return this.numBitsCharCount[Math.floor((g+7)/17)]}};n.NUMERIC=new n(1,[10,12,14]),n.ALPHANUMERIC=new n(2,[9,11,13]),n.BYTE=new n(4,[8,16,16]),n.KANJI=new n(8,[8,10,12]),n.ECI=new n(7,[0,0,0]);let C=n;p.Mode=n})(m=w.QrSegment||(w.QrSegment={}))})(qrcodegen||(qrcodegen={}));
+</script>
+<script>
+(() => {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const all = (s) => Array.from(document.querySelectorAll(s));
+  const stages = all('main section');
+  const links = all('nav a');
+  const buttons = all('.done');
+  const form = $('#config');
+  const feedback = $('#feedback');
+  const ids = ['project', 'domain', 'publisher'];
+  const key = 'private-cli.setup.v1';
+  const fallback = { project: 'demo', domain: 'demo.example.com', publisher: 'ubuntu-topic' };
+  const completed = new Set();
+  let current = fallback;
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(key)) || {};
+  } catch {}
+  function save() {
+    try {
+      localStorage.setItem(key, JSON.stringify({ config: current, done: [...completed] }));
+    } catch {} // A leitura continua disponível quando o navegador bloqueia o armazenamento.
+  }
+  function valid(c) {
+    if (!c || !ids.every((id) => typeof c[id] === 'string')) return false;
+    return (
+      /^[a-z][a-z0-9]{0,30}$/.test(c.project) &&
+      c.project !== 'default' &&
+      /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$/.test(c.publisher) &&
+      c.domain.length <= 241 &&
+      /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(c.domain) &&
+      !/(^|\.)(localhost|internal|local|lan|home|arpa|invalid|test|example|example\.(org|com|net))$/.test(
+        c.domain,
+      )
+    );
+  }
+  const templates = [];
+  const pattern = /demo\.example\.com|ubuntu-topic|DEMO|Demo|\bdemo\b/g;
+  for (const section of stages) {
+    const walker = document.createTreeWalker(section, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!node.parentElement.closest('form') && node.data.match(pattern))
+        templates.push([node, node.data]);
+    }
+  }
+  function qr(container, value) {
+    const svg = container.querySelector('svg');
+    const a = container.querySelector('a');
+    a.textContent = a.href = value;
+    const code = qrcodegen.QrCode.encodeText(value, qrcodegen.QrCode.Ecc.MEDIUM);
+    const size = code.size;
+    let path = '';
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        if (code.getModule(x, y)) path += 'M' + x + ' ' + y + 'h1v1h-1z';
+      }
+    }
+    svg.setAttribute('viewBox', '-4 -4 ' + (size + 8) + ' ' + (size + 8));
+    svg.querySelector('path').setAttribute('d', path);
+  }
+  function configure(c) {
+    current = c;
+    for (const id of ids) $('#' + id).value = c[id];
+    const map = {
+      'demo.example.com': c.domain,
+      'ubuntu-topic': c.publisher,
+      DEMO: c.project.toUpperCase(),
+      Demo: c.project[0].toUpperCase() + c.project.slice(1),
+      demo: c.project,
+    };
+    for (const [node, base] of templates) node.data = base.replace(pattern, (m) => map[m]);
+    const ready = valid(c);
+    $('#codes').hidden = !ready;
+    $('#example').hidden = ready;
+    if (ready) {
+      const app = 'https://topic-pwa.' + c.domain;
+      qr($('#install'), app + '/');
+      qr($('#provider'), app + '/?provider=https://topic-topic.' + c.domain + '/');
+    }
+    for (const b of all('.copy')) b.disabled = !ready;
+    feedback.textContent = ready
+      ? 'Comandos e QR Codes atualizados.'
+      : 'Aplique seu domínio para liberar a cópia dos comandos.';
+    feedback.classList.remove('bad');
+  }
+  function progress() {
+    $('#count').textContent = completed.size + ' / ' + stages.length;
+    $('progress').value = completed.size;
+    $('#final').hidden = completed.size !== stages.length;
+    buttons.forEach((btn, i) => {
+      const yes = completed.has(i);
+      btn.setAttribute('aria-pressed', String(yes));
+      btn.querySelector('span').textContent = yes
+        ? 'Etapa concluída'
+        : i === buttons.length - 1
+          ? 'Concluir guia'
+          : 'Concluir e avançar';
+      links[i].classList.toggle('checked', yes);
+      links[i].querySelector('.n').textContent = yes ? '✓' : String(i + 1).padStart(2, '0');
+      links[i].setAttribute('aria-description', yes ? 'Etapa concluída' : 'Etapa pendente');
+    });
+  }
+  function navigate(i) {
+    stages[i].scrollIntoView({ block: 'start' });
+    stages[i].querySelector('h2').focus({ preventScroll: true });
+  }
+  buttons.forEach(
+    (btn, i) =>
+      (btn.onclick = () => {
+        if (completed.has(i)) completed.delete(i);
+        else {
+          if (!valid(current) || $('.copy').disabled) {
+            navigate(0);
+            $('#domain').focus();
+            return;
+          }
+          completed.add(i);
+          if (i + 1 < stages.length) navigate(i + 1);
+        }
+        progress();
+        save();
+        if (completed.size === stages.length) $('#final').scrollIntoView({ block: 'nearest' });
+      }),
+  );
+  function highlight() {
+    const offset = $('header').getBoundingClientRect().bottom + 55;
+    let index = 0;
+    stages.forEach((s, i) => {
+      if (s.getBoundingClientRect().top <= offset) index = i;
+    });
+    if (window.scrollY + innerHeight >= document.documentElement.scrollHeight - 3)
+      index = stages.length - 1;
+    if (links[index].hasAttribute('aria-current')) return;
+    for (const link of links) link.removeAttribute('aria-current');
+    links[index].setAttribute('aria-current', 'step');
+    $('#mobile-step').textContent = index + 1 + '/' + stages.length;
+    const sidebar = $('aside');
+    if (
+      links[index].offsetTop + 55 > sidebar.scrollTop + sidebar.clientHeight ||
+      links[index].offsetTop < sidebar.scrollTop
+    )
+      sidebar.scrollTop = Math.max(0, links[index].offsetTop - sidebar.clientHeight / 2);
+  }
+  const menu = $('.menu');
+  function setMenu(show) {
+    $('aside').classList.toggle('open', show);
+    menu.setAttribute('aria-expanded', String(show));
+  }
+  menu.onclick = () => setMenu(!$('aside').classList.contains('open'));
+  links.forEach(
+    (a, i) =>
+      (a.onclick = () => {
+        setMenu(false);
+        navigate(i);
+      }),
+  );
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && $('aside').classList.contains('open')) {
+      setMenu(false);
+      menu.focus();
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('aside,.menu')) setMenu(false);
+  });
+  window.addEventListener('scroll', highlight, { passive: true });
+  window.addEventListener('resize', highlight);
+  $('#print').onclick = () => window.print();
+  $('.reset').onclick = () => {
+    if (!confirm('Limpar os dados públicos e o progresso deste guia neste navegador?')) return;
+    completed.clear();
+    configure(fallback);
+    progress();
+    save();
+    setMenu(false);
+    try {
+      history.replaceState(null, '', location.href.split('#')[0]);
+    } catch {}
+    window.scrollTo(0, 0);
+    $('#project').focus({ preventScroll: true });
+  };
+  form.oninput = () => {
+    feedback.classList.remove('bad');
+    feedback.textContent = 'Aplique os dados para atualizar o guia.';
+    for (const b of all('.copy')) b.disabled = true;
+    $('#codes').hidden = true;
+    $('#example').hidden = false;
+  };
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const c = {
+      project: $('#project').value.trim().toLowerCase(),
+      domain: $('#domain').value.trim().toLowerCase(),
+      publisher: $('#publisher').value.trim(),
+    };
+    if (!valid(c)) {
+      feedback.classList.add('bad');
+      feedback.textContent =
+        !/^[a-z][a-z0-9]{0,30}$/.test(c.project) || c.project === 'default'
+          ? 'Projeto inválido. Comece com letra, use até 31 letras ou dígitos e evite default.'
+          : !/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$/.test(c.publisher)
+            ? 'Confira o ID do publicador. Use até 64 caracteres e comece com uma letra ou número.'
+            : 'Use um domínio próprio válido, sem https://, portas ou barras. O domínio de exemplo é reservado.';
+      return;
+    }
+    if (ids.some((id) => c[id] !== current[id])) completed.clear();
+    configure(c);
+    progress();
+    save();
+  };
+  for (const button of all('.copy')) {
+    button.onclick = async () => {
+      const code = button.closest('.box').querySelector('code');
+      const label = button.querySelector('span');
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        label.textContent = 'Copiado';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        label.textContent = document.execCommand('copy') ? 'Copiado' : 'Copie a seleção';
+      }
+      setTimeout(() => {
+        label.textContent = 'Copiar';
+      }, 2200);
+    };
+  }
+  if (valid(saved.config)) {
+    configure(saved.config);
+    if (Array.isArray(saved.done))
+      for (const i of saved.done) if (Number.isInteger(i) && stages[i]) completed.add(i);
+  } else configure(fallback);
+  progress();
+  highlight();
+})();
+</script>
+</body>
+</html>
