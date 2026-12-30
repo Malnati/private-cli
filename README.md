@@ -21,11 +21,30 @@ Administre o [Private Topic](https://github.com/Malnati/private-topic) e envie m
 
 ## Instalação no macOS
 
-A fórmula do [Homebrew](https://brew.sh/pt-br/) instala o Python 3.13 e inclui suporte a QR Codes em Macs Apple Silicon e Intel. Escolha um dos métodos abaixo.
+Com o [Homebrew](https://brew.sh/pt-br/), instale o Private CLI pelo [tap público](https://github.com/Malnati/homebrew-tap). A fórmula inclui Python 3.13 e suporte a QR Codes em Macs Apple Silicon e Intel.
 
-### Instalar direto da release
+```bash
+brew install malnati/tap/private-cli
+```
 
-Crie um tap local uma única vez e baixe a fórmula da [versão 0.2.0](https://github.com/Malnati/private-cli/releases/tag/v0.2.0).
+Confira a instalação sem credenciais.
+
+```bash
+private --version
+private-send --help
+private provider list
+```
+
+Para atualizar, execute `brew update` e depois `brew upgrade malnati/tap/private-cli`. O tap verifica novas releases a cada seis horas.
+
+Se você instalou a fórmula da release em um tap local, execute `brew uninstall local/private-cli/private-cli` antes de instalar pelo tap público. A remoção preserva os perfis e integrações em `${XDG_CONFIG_HOME:-$HOME/.config}/private-cli/`.
+
+Para desinstalar a versão do tap público, use `brew uninstall malnati/tap/private-cli`.
+
+<details>
+<summary>Instalar uma versão específica diretamente da release</summary>
+
+Escolha este método apenas se precisar de uma versão específica. Crie um tap local uma única vez e baixe a fórmula da [versão 0.2.0](https://github.com/Malnati/private-cli/releases/tag/v0.2.0).
 
 ```bash
 brew tap-new local/private-cli
@@ -36,20 +55,7 @@ curl -fL https://github.com/Malnati/private-cli/releases/download/v0.2.0/private
 
 Para atualizar a cópia local, baixe a nova fórmula no mesmo destino e execute `brew upgrade local/private-cli/private-cli`.
 
-### Instalar pelo tap público
-
-Quando a versão estiver disponível no [tap do projeto](https://github.com/Malnati/homebrew-tap), use `brew install malnati/tap/private-cli`. Para atualizar, execute `brew update` e depois `brew upgrade private-cli`.
-
-### Conferir a instalação
-
-```bash
-private --version
-private --help
-private-send --help
-private provider list
-```
-
-Para remover, use `brew uninstall private-cli`. Os perfis e integrações ficam em `${XDG_CONFIG_HOME:-$HOME/.config}/private-cli/` e são preservados.
+</details>
 
 ## Instalação no Ubuntu
 
