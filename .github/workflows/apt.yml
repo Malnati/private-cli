@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/apt.yml'
+      - 'docs/setup.html'
       - 'packaging/apt/**'
       - 'packaging/*apt*.sh'
       - 'packaging/private-cli.asc'
@@ -11,6 +12,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/apt.yml'
+      - 'docs/setup.html'
       - 'packaging/apt/**'
       - 'packaging/*apt*.sh'
       - 'packaging/private-cli.asc'
@@ -66,11 +68,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Conferir o commit publicado e o pacote pela URL dos clientes
+      - name: Conferir o commit, o guia interativo e o pacote publicado
         run: |
           site=https://malnati.github.io/private-cli
           for attempt in {1..20}; do
             if [[ $(curl -fsS --max-time 10 "$site/deployment.txt?commit=$GITHUB_SHA") == "$GITHUB_SHA" ]] &&
+              curl -fsS --max-time 15 "$site/docs/setup.html?commit=$GITHUB_SHA" | cmp - docs/setup.html &&
               ./packaging/test-apt.sh "$site"; then
               exit 0
             fi
