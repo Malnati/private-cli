@@ -32,9 +32,9 @@ No macOS com Homebrew, use um commit já enviado ao GitHub. O [gerador](../packa
 ./packaging/build-formula.sh 0.2.0
 ```
 
-O [workflow do macOS](../.github/workflows/macos.yml) executa [o teste de instalação](../packaging/test-brew.sh) em máquinas descartáveis Apple Silicon e Intel. A versão da fórmula vem de `private_cli.__version__` e precisa corresponder à tag de publicação. A validação inclui `brew test`, os dois comandos fora do checkout, um QR Code local e a remoção.
+O [workflow do macOS](../.github/workflows/macos.yml) executa [o teste de instalação](../packaging/test-brew.sh) no macOS 26 em Apple Silicon. A versão da fórmula vem de `private_cli.__version__` e precisa corresponder à tag de publicação. A validação inclui `brew test`, os dois comandos fora do checkout, um QR Code local e a remoção.
 
-No Apple Silicon, o Homebrew gerencia o Python 3.13. No Intel, a fórmula inclui [Python Build Standalone](https://github.com/astral-sh/python-build-standalone/releases) no diretório privado do pacote e usa os certificados do macOS por padrão. Ao atualizar o Python do Intel, revise a versão e o SHA-256 do arquivo `x86_64-apple-darwin-install_only_stripped.tar.gz` no modelo e publique uma nova versão do CLI. Isso também se aplica a correções de segurança do interpretador.
+No Apple Silicon, o Homebrew gerencia o Python 3.13. A instalação em Intel fica fora da suíte automatizada. Nesses Macs, a fórmula inclui [Python Build Standalone](https://github.com/astral-sh/python-build-standalone/releases) no diretório privado do pacote e usa os certificados do macOS por padrão. Ao atualizar o Python do Intel, revise a versão e o SHA-256 do arquivo `x86_64-apple-darwin-install_only_stripped.tar.gz` no modelo e publique uma nova versão do CLI. Isso também se aplica a correções de segurança do interpretador.
 
 ## Enviar a tag
 
@@ -48,7 +48,7 @@ git tag -a v0.2.0 -m "Private CLI 0.2.0"
 git push origin v0.2.0
 ```
 
-Acompanhe a execução em [Actions](https://github.com/Malnati/private-cli/actions/workflows/release.yml). O workflow executa a suíte, gera um único pacote e testa esse mesmo arquivo no Ubuntu 22.04 e 24.04. A publicação depende também do sucesso dos dois testes em Macs. Só a etapa de publicação recebe permissão de escrita. Ela verifica o SHA-256 do pacote e anexa o `.deb`, `SHA256SUMS` e a fórmula testada `private-cli.rb` à [release](https://github.com/Malnati/private-cli/releases). O arquivo de somas cobre apenas o pacote Ubuntu. A fórmula contém as somas do código-fonte e da biblioteca de QR Codes.
+Acompanhe a execução em [Actions](https://github.com/Malnati/private-cli/actions/workflows/release.yml). O workflow executa a suíte, gera um único pacote e testa esse mesmo arquivo no Ubuntu 22.04 e 24.04. A publicação também depende do teste do Homebrew em Apple Silicon. Só a etapa de publicação recebe permissão de escrita. Ela verifica o SHA-256 do pacote e anexa o `.deb`, `SHA256SUMS` e a fórmula testada `private-cli.rb` à [release](https://github.com/Malnati/private-cli/releases). O arquivo de somas cobre apenas o pacote Ubuntu. A fórmula contém as somas do código-fonte e da biblioteca de QR Codes.
 
 ## Atualizar o Homebrew
 
