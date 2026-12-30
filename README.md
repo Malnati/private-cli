@@ -191,3 +191,10 @@ cd private-cli
 Execute `./test.sh` para receber um relatório final. Os [testes unitários](tests) usam respostas HTTPS simuladas, processos controlados e diretórios temporários. Nenhuma credencial ou conta remota é necessária. O [workflow](.github/workflows/test.yml) executa a suíte no Ubuntu 22.04 e 24.04 e no macOS em Apple Silicon e Intel. Nos Macs, também testa a instalação e a remoção pelo Homebrew.
 
 Veja [como validar mudanças e interpretar falhas](docs/operacao.md#validação) e [como publicar uma release para macOS e Ubuntu](docs/release.md).
+
+## Comunidade
+
+Consulte o [guia de suporte](SUPPORT.md) para tirar dúvidas ou [relate uma barreira de acessibilidade](ACCESSIBILITY.md).
+Para propor mudanças, leia [como contribuir](CONTRIBUTING.md) e o [código de conduta](CODE_OF_CONDUCT.md).
+
+**Suspeita de vulnerabilidade?** Siga a [política de segurança](SECURITY.md) antes de abrir uma issue.
